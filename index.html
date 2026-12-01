@@ -3499,12 +3499,16 @@ function pushFill(){
   });
 }
 function cleanName(v){v=String(v||"").replace(/[\\\/:*?"<>|\r\n\t]+/g," ").replace(/\.(pdf|docx)$/i,"").trim();return v||"ส่งหนังสือราชการ";}
+/* iPhone แอปหน้าจอหลัก: เปิดลิงก์ใน Safari จริง (เพื่อให้สคริปต์กรอกอัตโนมัติทำงาน) */
+function openInSafari(u){try{var l=document.createElement("a");l.href=u.replace(/^http/,"x-safari-http");l.rel="noopener";document.body.appendChild(l);l.click();setTimeout(function(){l.remove();},500);}catch(_){location.href=u;}}
+function iosApp(){return isIOS()&&isStandalone();}
 function openSendSite(){
-  var w=null;try{w=window.open(sendUrl(),"_blank");}catch(e){}
+  var w=null;
+  if(iosApp()){try{openInSafari(sendUrl());}catch(e){}}else{try{w=window.open(sendUrl(),"_blank");}catch(e){}}
   if(w){sendWin=w;return;}
-  var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent="บันทึกไฟล์แล้ว กดปุ่มเพื่อเปิดเว็บส่งหนังสือ";t.appendChild(s);
+  var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent=iosApp()?"บันทึกไฟล์แล้ว กดปุ่มเพื่อเปิดเว็บส่งหนังสือใน Safari":"บันทึกไฟล์แล้ว กดปุ่มเพื่อเปิดเว็บส่งหนังสือ";t.appendChild(s);
   var bt=document.createElement("button");bt.type="button";bt.textContent="เปิดเว็บส่งหนังสือ";
-  bt.addEventListener("click",function(){var w2=null;try{w2=window.open(sendUrl(),"_blank");}catch(e){}if(w2)sendWin=w2;else location.href=sendUrl();});
+  bt.addEventListener("click",function(){if(iosApp()){openInSafari(sendUrl());return;}var w2=null;try{w2=window.open(sendUrl(),"_blank");}catch(e){}if(w2)sendWin=w2;else location.href=sendUrl();});
   t.appendChild(bt);t.hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,60000);
 }
 var sendMode="send",pre={p:null,blob:null};
@@ -3822,7 +3826,7 @@ function amssOpen(){
   lastSend={blob:null,name:name,fields:buildFields(name),ready:false,pending:false};
   /* เปิดแท็บว่างไว้ก่อน (กันเบราว์เซอร์บล็อก) แล้วค่อยพาไปเว็บ AMSS เมื่อไฟล์ PDF พร้อม
      ถ้าไปทันที สคริปต์ฝั่ง AMSS จะรอแอปไม่ไหว (ลงทะเบียนช้า) แล้วกรอกโดยไม่แนบไฟล์ */
-  if(!window.claude){try{w=window.open("about:blank","_blank");}catch(e){}}
+  if(!window.claude&&!iosApp()){try{w=window.open("about:blank","_blank");}catch(e){}}
   if(w){sendWin=w;lastSend.pending=true;}
   return w;
 }
