@@ -3711,7 +3711,7 @@ function regMark(rec){S.regOK=rec.bookNo+"|"+rec.date;save();}
 function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;
   regCall({op:"add",rec:rec,force:force}).then(function(j){b.disabled=false;
     if(j.dup){askYes("ลงทะเบียนซ้ำหรือไม่?","เลขที่ "+j.dup.bookNo+" ลงวันที่ "+dateText(j.dup.date)+" ลงทะเบียนไว้แล้ว (ทะเบียนส่งที่ "+j.dup.no+"/"+j.dup.year+")\nต้องการลงทะเบียนซ้ำหรือไม่?","ลงทะเบียนซ้ำ").then(function(y){if(y)regSend(rec,true,after);else if(after)after(false);});return;}
-    regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
+    regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
   }).catch(function(e){b.disabled=false;
     if(e.net){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง");if(after)after(true);}
     else{toast("ลงทะเบียนไม่สำเร็จ: "+e.message);if(after)after(false);}});}
@@ -3724,7 +3724,7 @@ function regCacheGet(){try{var a=JSON.parse(localStorage.getItem(RCK)||"null");r
 function regCacheSet(a){try{localStorage.setItem(RCK,JSON.stringify(a));}catch(_){}}
 function regListLoad(){if(!regCfg().url||!regCfg().token){regRows=[];regRender();return Promise.resolve();}
   if(!regRows.length){$("regBody").innerHTML="";var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.className="regempty";td.textContent="กำลังโหลด…";tr.appendChild(td);$("regBody").appendChild(tr);}
-  return regCall({op:"list"}).then(function(j){var nr=j.rows||[],same=JSON.stringify(nr)===JSON.stringify(regRows);regRows=nr;regLoaded=true;regCacheSet(nr);noRecalc();regMsg(regQGet().length?"มีรายการค้างส่ง "+regQGet().length+" รายการ (จะส่งเมื่อเชื่อมต่อได้)":"");if(!same||$("regBody").querySelector(".regempty"))regRender();else regCountUpd();})
+  return regCall({op:"list"}).then(function(j){var nr=j.rows||[],same=JSON.stringify(nr)===JSON.stringify(regRows);regRows=nr;regLoaded=true;regCacheSet(nr);noRecalc();regMsg(regQGet().length?"มีรายการค้างส่ง "+regQGet().length+" รายการ (จะส่งเมื่อเชื่อมต่อได้)":"");if(!regEdit||!same)regRender();else regCountUpd();})
    .catch(function(e){if(!regRows.length)regRender();regMsg("โหลดทะเบียนไม่สำเร็จ: "+e.message+(regRows.length?" (แสดงรายการล่าสุดที่เก็บไว้)":""));});}
 function regRender(){regCountUpd();var yr=$("regYear"),cur=yr.value,years={};regRows.forEach(function(r){years[r.year]=1;});
   var ys=Object.keys(years).sort(function(a,b){return b-a;});yr.innerHTML="";var o=document.createElement("option");o.value="";o.textContent="ทุกปี";yr.appendChild(o);
