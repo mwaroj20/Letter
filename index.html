@@ -2105,6 +2105,7 @@ var TPL=[
  {label:"ขอใช้สถานที่",body:function(o){return "ด้วย"+o+"มีความประสงค์จะขอใช้"+PH+" เพื่อ"+PH+" ในวันที่ "+PH+" เวลา "+PH+" น.\nในการนี้ จึงขออนุญาตใช้สถานที่ดังกล่าว";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต"},
  {label:"รายงานผล",body:function(o){return "ตามที่"+PH+" นั้น\nบัดนี้ "+o+"ได้ดำเนินการ"+PH+" เสร็จเรียบร้อยแล้ว ผลการดำเนินงานสรุปได้ว่า "+PH+"\nในการนี้ จึงขอรายงานผลการดำเนินงานมาเพื่อทราบ";},closing:"จึงเรียนมาเพื่อโปรดทราบ"},
  {label:"ขอบคุณ",body:function(o){return "ตามที่ท่านได้"+PH+" ในวันที่ "+PH+" นั้น\n"+o+"ขอขอบคุณในความร่วมมือและความอนุเคราะห์ของท่านเป็นอย่างสูง";},closing:"จึงเรียนมาเพื่อทราบ และขอขอบคุณมา ณ โอกาสนี้"},
+ {label:"ย้ายนักเรียน",body:function(o){return "ด้วย ด.ช./ด.ญ. "+PH+" เลขประจำตัวนักเรียน "+PH+" ชั้น "+PH+" นักเรียนของ"+o+"\nผู้ปกครองมีความประสงค์ขอย้ายนักเรียนไปเรียน ณ "+PH+" เนื่องจาก"+PH+"\nในการนี้ "+o+"ได้พิจารณาอนุญาตให้ย้ายตามความประสงค์ดังกล่าวแล้ว จึงขอส่งเอกสารหลักฐานทางการศึกษา ได้แก่ "+PH+" มาพร้อมหนังสือนี้";},closing:"จึงเรียนมาเพื่อโปรดทราบ และดำเนินการต่อไป"},
  {label:"แจ้งเพื่อทราบ",body:function(o){return "ตามที่"+PH+" นั้น\nในการนี้ "+o+"จึงขอแจ้งให้ทราบว่า"+PH;},closing:"จึงเรียนมาเพื่อโปรดทราบ"}
 ];
 
@@ -3818,11 +3819,14 @@ $("btn-new").addEventListener("click",function(){$("btn-reset").click();});
 function isReg(){return !(parseInt(S.noNum,10)<1)&&S.regOK===fullNo()+"|"+S.date;}
 function amssOpen(){
   var name=cleanName(S.subject)+".pdf",w=null;
-  lastSend={blob:null,name:name,fields:buildFields(name),ready:false};
-  if(!window.claude){try{w=window.open(sendUrl(),"_blank");}catch(e){}}
-  if(w)sendWin=w;
+  lastSend={blob:null,name:name,fields:buildFields(name),ready:false,pending:false};
+  /* เปิดแท็บว่างไว้ก่อน (กันเบราว์เซอร์บล็อก) แล้วค่อยพาไปเว็บ AMSS เมื่อไฟล์ PDF พร้อม
+     ถ้าไปทันที สคริปต์ฝั่ง AMSS จะรอแอปไม่ไหว (ลงทะเบียนช้า) แล้วกรอกโดยไม่แนบไฟล์ */
+  if(!window.claude){try{w=window.open("about:blank","_blank");}catch(e){}}
+  if(w){sendWin=w;lastSend.pending=true;}
   return w;
 }
+function amssNav(){var ls=lastSend;if(!ls||!ls.pending||!sendWin)return;ls.pending=false;try{sendWin.location.href=sendUrl();}catch(_){try{window.open(sendUrl(),"_blank");}catch(__){}}}
 function amssSaveFallback(opened){
   /* แนบอัตโนมัติไม่ได้ (เช่น เปิดในหน้าทดลองของ Claude หรือเบราว์เซอร์ตัดการเชื่อมต่อหน้าต่าง): บันทึกไฟล์ให้แนบเองในเว็บส่งหนังสือ */
   sendMode="send";pre.blob=lastSend&&lastSend.blob;pre.p=null;window.__early=!!opened;
@@ -3831,13 +3835,14 @@ function amssSaveFallback(opened){
 async function amssAuto(early){
   if(lastSend)lastSend.fields=buildFields(lastSend.name);
   try{
-    try{await ensureLib();}catch(_){}if(!window.PDFLib){toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ รอสักครู่แล้วลองใหม่");return;}
+    try{await ensureLib();}catch(_){}if(!window.PDFLib){amssNav();toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ รอสักครู่แล้วลองใหม่");return;}
     toast("กำลังเตรียมไฟล์ PDF…");
     var blob=await mergeAttachments(await buildPdfBlob());hideToast();
     lastSend.blob=blob;
-  }catch(e){toast("สร้างไฟล์ PDF ไม่สำเร็จ ลองอีกครั้ง");return;}
+  }catch(e){amssNav();toast("สร้างไฟล์ PDF ไม่สำเร็จ ลองอีกครั้ง");return;}
   sendMode="send";
   if(early){
+    amssNav();
     pushFill();
     toast("กำลังส่งเข้าเว็บส่งหนังสือ AMSS (แนบไฟล์ให้อัตโนมัติ)",{label:"คัดลอกข้อมูลกรอกเว็บ",fn:function(){var t=webDataText();try{navigator.clipboard.writeText(t);}catch(_){}}});
     var ls=lastSend;
