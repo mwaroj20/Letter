@@ -341,7 +341,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 .gtopic>summary::-webkit-details-marker{display:none}.gtopic>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.gtopic[open]>summary::after{content:"▴"}
 .gbody{padding:0 14px 12px;font-size:14.5px;line-height:1.65}.gbody ol,.gbody ul{margin:6px 0;padding-left:22px}.gbody li{margin:4px 0}.gbody p{margin:6px 0}.gbody code{background:var(--field);border-radius:6px;padding:1px 5px;font-size:13px}
 .rsintro{margin:0 0 8px;font-size:13px;color:#5b6477;line-height:1.5}.rscard{border:1px solid #d5dbe8;border-radius:12px;padding:12px;margin:8px 0;background:#fafbfe}.rscard p{margin:4px 0 8px;font-size:13px;color:#5b6477;line-height:1.5}.rsok{margin:0 0 8px;font-weight:700;color:#177245;font-size:16px}
-#wizmod{z-index:230}.wizdlg{width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;padding:0}.wizhead{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #e3e7f0}.wizhead h3{margin:0;font-size:17px;flex:1}.wizbody{overflow:auto;padding:12px 16px 16px}.wzs{border:1.5px solid #d5dbe8;border-radius:12px;margin:0 0 10px;background:#fff}.wzs>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;font-weight:700}.wzs>summary::-webkit-details-marker{display:none}.wzn{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edfb;color:#2f5bd8;display:inline-flex;align-items:center;justify-content:center;font-size:14px}.wzs.ok .wzn{background:#177245;color:#fff}.wzs.ok>summary{color:#177245}.wzc{padding:0 14px 12px 50px;font-size:14px;line-height:1.6}.wzc p{margin:4px 0}.wzc a.gcopy{text-decoration:none}.wzdone{margin-top:8px}.wzmsg{margin-top:8px;font-size:13px;line-height:1.5}.wzmsg.bad{color:#b3261e}.wzmsg.good{color:#177245;font-weight:700}
+#wizmod{z-index:230}.wizdlg{width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;padding:0}.wizhead{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #e3e7f0}.wizhead h3{margin:0;font-size:17px;flex:1}.wizbody{overflow:auto;padding:12px 16px 16px}.wzs{border:1.5px solid #d5dbe8;border-radius:12px;margin:0 0 10px;background:#fff}.wzs>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;font-weight:700}.wzs>summary::-webkit-details-marker{display:none}.wzn{flex:none;width:28px;height:28px;border-radius:50%;background:#e8edfb;color:#2f5bd8;display:inline-flex;align-items:center;justify-content:center;font-size:14px}.wzs.ok .wzn{background:#177245;color:#fff}.wzs.ok>summary{color:#177245}.wzc{padding:0 14px 12px 50px;font-size:14px;line-height:1.6}.wzc p{margin:4px 0}.wzc .wzh{margin:10px 0 2px;font-weight:700;color:#233a8c}.wzc .wzol{margin:2px 0 6px;padding-left:20px}.wzc .wzol li{margin:3px 0}.wzc .wzn2{font-size:13px;color:#5a6477}.wzc a.gcopy{text-decoration:none}.wzdone{margin-top:8px}.wzmsg{margin-top:8px;font-size:13px;line-height:1.5}.wzmsg.bad{color:#b3261e}.wzmsg.good{color:#177245;font-weight:700}
 .gcopy{display:inline-block;margin:6px 0 2px;padding:9px 14px;border:1.5px solid var(--accent,#2f5bd8);color:var(--accent,#2f5bd8);background:var(--surface);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}.gcopy.ghost{border-color:#9aa3b5;color:#5b6477;font-weight:500;margin-left:6px}.gcopy.done{background:#e6f6ec;border-color:#2e9b5a;color:#1d7a43}
 .hdrguide{flex:none;margin-left:10px;height:38px;padding:0 14px 0 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:99px;border:1px solid transparent;background:var(--accent-soft);color:var(--accent);font:600 14px/1 inherit;cursor:pointer;z-index:2;white-space:nowrap}.hdrguide:hover{border-color:var(--accent)}.hdrguide svg{flex:none}@media (max-width:760px){.brand{flex:1 1 auto}.hdrguide{margin-left:auto}}
 .gtopic mark{background:#ffe58a;color:inherit;border-radius:3px}.gempty{color:var(--muted);text-align:center;padding:18px 4px}
@@ -707,16 +707,29 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
         <p>ตั้งชื่อไฟล์ว่า “ทะเบียนหนังสือส่ง” แล้วกดเมนู <b>ส่วนขยาย › Apps Script</b> (จะเปิดแท็บใหม่)</p>
         <button type="button" class="wzdone" data-done="1">ทำแล้ว ✓</button></div></details>
       <details class="wzs" data-s="2"><summary><span class="wzn">2</span>วางโค้ดของทะเบียน</summary><div class="wzc">
-        <p>ในแท็บ Apps Script คลิกช่องโค้ด กด <b>Ctrl+A</b> แล้ว Delete จากนั้นกดปุ่มนี้ แล้วกด <b>Ctrl+V</b> และ <b>Ctrl+S</b></p>
-        <button type="button" class="gcopy" data-wcopy="gs">คัดลอกโค้ด</button>
-        <button type="button" class="wzdone" data-done="2">ทำแล้ว ✓</button></div></details>
+        <p>ในแท็บ Apps Script คลิกช่องโค้ด กด <b>Ctrl+A</b> แล้ว Delete จากนั้นกดปุ่มข้างล่าง แล้วกด <b>Ctrl+V</b> และ <b>Ctrl+S</b></p>
+        <button type="button" class="gcopy" data-wcopy="gs">คัดลอกโค้ด (Code.gs)</button>
+        <button type="button" class="wzdone" data-done="2" hidden>ทำแล้ว ✓</button></div></details>
       <details class="wzs" data-s="3"><summary><span class="wzn">3</span>วางสิทธิ์การใช้งาน</summary><div class="wzc">
-        <p>กดไอคอนฟันเฟือง (การตั้งค่าโครงการ) ทางซ้าย ติ๊ก <b>แสดงไฟล์ Manifest “appsscript.json”</b> แล้วกลับมาที่ตัวแก้ไข (ไอคอน &lt; &gt;) คลิกไฟล์ <b>appsscript.json</b> กด Ctrl+A แล้วกดปุ่มนี้ วางด้วย Ctrl+V และ Ctrl+S</p>
-        <button type="button" class="gcopy" data-wcopy="manifest">คัดลอกสิทธิ์</button>
-        <button type="button" class="wzdone" data-done="3">ทำแล้ว ✓</button></div></details>
+        <p>กดไอคอนฟันเฟือง (การตั้งค่าโครงการ) ทางซ้าย ติ๊ก <b>แสดงไฟล์ Manifest “appsscript.json”</b> แล้วกลับมาที่ตัวแก้ไข (ไอคอน &lt; &gt;) คลิกไฟล์ <b>appsscript.json</b> กด Ctrl+A แล้วกดปุ่มข้างล่าง วางด้วย Ctrl+V และ Ctrl+S</p>
+        <button type="button" class="gcopy" data-wcopy="manifest">คัดลอกสิทธิ์ (appsscript.json)</button>
+        <button type="button" class="wzdone" data-done="3" hidden>ทำแล้ว ✓</button></div></details>
       <details class="wzs" data-s="4"><summary><span class="wzn">4</span>อนุญาต แล้วเผยแพร่เป็นเว็บแอป</summary><div class="wzc">
-        <p><b>อนุญาต:</b> กลับไปไฟล์โค้ด เลือกฟังก์ชัน <b>authorize</b> ข้างปุ่ม “เรียกใช้” › เรียกใช้ › ตรวจสอบสิทธิ์ › เลือกบัญชี › <b>ขั้นสูง</b> › <b>ไปที่ … (ไม่ปลอดภัย)</b> › <b>อนุญาต</b> (คำเตือน “Google ยังไม่ได้ตรวจสอบแอป” เป็นเรื่องปกติ เพราะเป็นสคริปต์ของคุณเอง)</p>
-        <p><b>เผยแพร่:</b> ปุ่มสีน้ำเงิน <b>การทำให้ใช้งานได้ › การทำให้ใช้งานได้รายการใหม่</b> › ไอคอนฟันเฟือง เลือก <b>เว็บแอป</b> › ดำเนินการเป็น <b>ฉัน</b> › ผู้ที่มีสิทธิ์เข้าถึง <b>ทุกคน</b> › <b>ทำให้ใช้งานได้</b></p>
+        <p class="wzh">ก. ให้สิทธิ์สคริปต์ (ทำครั้งแรกครั้งเดียว)</p>
+        <ol class="wzol">
+          <li>ที่แถบเครื่องมือด้านบนของ Apps Script เลือกชื่อฟังก์ชัน <b>authorize</b> ในช่องข้างปุ่ม <b>เรียกใช้</b> แล้วกด <b>เรียกใช้</b></li>
+          <li>เมื่อมีหน้าต่าง “ต้องมีการให้สิทธิ์” กด <b>ตรวจสอบสิทธิ์</b> แล้วเลือกบัญชี Google ของคุณ</li>
+          <li>ถ้าขึ้นว่า “Google ยังไม่ได้ตรวจสอบแอปนี้” ไม่ต้องกังวล เพราะเป็นสคริปต์ของคุณเอง กด <b>ขั้นสูง</b> แล้วกด <b>ไปที่ … (ไม่ปลอดภัย)</b></li>
+          <li>กด <b>อนุญาต</b> ด้านล่างสุด (ผ่านเมื่อเห็นข้อความ “การดำเนินการเสร็จสมบูรณ์” ในบันทึกด้านล่าง)</li>
+        </ol>
+        <p class="wzh">ข. เผยแพร่เป็นเว็บแอป</p>
+        <ol class="wzol">
+          <li>กดปุ่มสีน้ำเงิน <b>ทำให้ใช้งานได้</b> มุมขวาบน แล้วเลือก <b>การทำให้ใช้งานได้รายการใหม่</b></li>
+          <li>กดไอคอนฟันเฟืองข้าง “เลือกประเภท” แล้วเลือก <b>เว็บแอป</b></li>
+          <li>ตั้งค่า 2 ช่อง: <b>ดำเนินการในฐานะ</b> = <b>ฉัน</b> และ <b>ผู้ที่มีสิทธิ์เข้าถึง</b> = <b>ทุกคน</b></li>
+          <li>กด <b>ทำให้ใช้งานได้</b> แล้วคัดลอก <b>URL ของเว็บแอป</b> (ลงท้ายด้วย /exec) ไปวางในขั้นถัดไป</li>
+        </ol>
+        <p class="wzn2">ถ้าภายหลังแก้โค้ดใน Apps Script ต้องเผยแพร่ใหม่ทุกครั้ง: <b>ทำให้ใช้งานได้ › จัดการการทำให้ใช้งานได้ › ไอคอนดินสอ › เวอร์ชัน: เวอร์ชันใหม่ › ทำให้ใช้งานได้</b> ลิงก์เดิมจะยังใช้ได้</p>
         <button type="button" class="wzdone" data-done="4">ทำแล้ว ✓</button></div></details>
       <details class="wzs" data-s="5"><summary><span class="wzn">5</span>วางลิงก์เว็บแอป แล้วทดสอบ</summary><div class="wzc">
         <p>คัดลอก <b>URL ของเว็บแอป</b> (ลงท้ายด้วย <code>/exec</code>) มาวางที่นี่</p>
@@ -3499,16 +3512,12 @@ function pushFill(){
   });
 }
 function cleanName(v){v=String(v||"").replace(/[\\\/:*?"<>|\r\n\t]+/g," ").replace(/\.(pdf|docx)$/i,"").trim();return v||"ส่งหนังสือราชการ";}
-/* iPhone แอปหน้าจอหลัก: เปิดลิงก์ใน Safari จริง (เพื่อให้สคริปต์กรอกอัตโนมัติทำงาน) */
-function openInSafari(u){try{var l=document.createElement("a");l.href=u.replace(/^http/,"x-safari-http");l.rel="noopener";document.body.appendChild(l);l.click();setTimeout(function(){l.remove();},500);}catch(_){location.href=u;}}
-function iosApp(){return isIOS()&&isStandalone();}
 function openSendSite(){
-  var w=null;
-  if(iosApp()){try{openInSafari(sendUrl());}catch(e){}}else{try{w=window.open(sendUrl(),"_blank");}catch(e){}}
+  var w=null;try{w=window.open(sendUrl(),"_blank");}catch(e){}
   if(w){sendWin=w;return;}
-  var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent=iosApp()?"บันทึกไฟล์แล้ว กดปุ่มเพื่อเปิดเว็บส่งหนังสือใน Safari":"บันทึกไฟล์แล้ว กดปุ่มเพื่อเปิดเว็บส่งหนังสือ";t.appendChild(s);
+  var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent="บันทึกไฟล์แล้ว กดปุ่มเพื่อเปิดเว็บส่งหนังสือ";t.appendChild(s);
   var bt=document.createElement("button");bt.type="button";bt.textContent="เปิดเว็บส่งหนังสือ";
-  bt.addEventListener("click",function(){if(iosApp()){openInSafari(sendUrl());return;}var w2=null;try{w2=window.open(sendUrl(),"_blank");}catch(e){}if(w2)sendWin=w2;else location.href=sendUrl();});
+  bt.addEventListener("click",function(){var w2=null;try{w2=window.open(sendUrl(),"_blank");}catch(e){}if(w2)sendWin=w2;else location.href=sendUrl();});
   t.appendChild(bt);t.hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,60000);
 }
 var sendMode="send",pre={p:null,blob:null};
@@ -3826,7 +3835,7 @@ function amssOpen(){
   lastSend={blob:null,name:name,fields:buildFields(name),ready:false,pending:false};
   /* เปิดแท็บว่างไว้ก่อน (กันเบราว์เซอร์บล็อก) แล้วค่อยพาไปเว็บ AMSS เมื่อไฟล์ PDF พร้อม
      ถ้าไปทันที สคริปต์ฝั่ง AMSS จะรอแอปไม่ไหว (ลงทะเบียนช้า) แล้วกรอกโดยไม่แนบไฟล์ */
-  if(!window.claude&&!iosApp()){try{w=window.open("about:blank","_blank");}catch(e){}}
+  if(!window.claude){try{w=window.open("about:blank","_blank");}catch(e){}}
   if(w){sendWin=w;lastSend.pending=true;}
   return w;
 }
@@ -4514,7 +4523,8 @@ var GUIDECODE={"gs": "/* ทะเบียนหนังสือส่ง - G
   var steps=[].slice.call(document.querySelectorAll("#wizmod .wzs"));
   function paint(){var first=null;steps.forEach(function(d){var n=d.dataset.s,ok=!!st[n];d.classList.toggle("ok",ok);d.querySelector(".wzn").textContent=ok?"✓":n;if(!ok&&!first)first=d;});return first;}
   function mark(n){st[n]=1;sv();var f=paint();steps.forEach(function(d){d.open=(d===f);});}
-  function openWiz(){var c=regCfg();if(c.url&&c.token)st[5]=1;$("wizUrl").value=c.url||"";$("wizMsg").textContent="";$("wizMsg").className="wzmsg";var f=paint();steps.forEach(function(d){d.open=(d===f);});$("wizShare").hidden=!(c.url&&c.token&&st[5]);$("wizmod").hidden=false;}
+  function copyBtns(){steps.forEach(function(d){var dn=d.querySelector(".wzdone[hidden],.wzdone[data-done=\"2\"],.wzdone[data-done=\"3\"]");if(dn&&d.querySelector("[data-wcopy]"))dn.hidden=!(st["c"+d.dataset.s]||st[d.dataset.s]);});}
+  function openWiz(){var c=regCfg();if(c.url&&c.token)st[5]=1;copyBtns();$("wizUrl").value=c.url||"";$("wizMsg").textContent="";$("wizMsg").className="wzmsg";var f=paint();steps.forEach(function(d){d.open=(d===f);});$("wizShare").hidden=!(c.url&&c.token&&st[5]);$("wizmod").hidden=false;}
   window.openWiz=openWiz;
   ["wizOpen","wizOpen2","regNoCfgGo"].forEach(function(id){var e=$(id);if(e)e.addEventListener("click",function(){if(id==="regNoCfgGo")$("regmod").hidden=true;openWiz();});});
   $("wizClose").addEventListener("click",function(){$("wizmod").hidden=true;});
@@ -4525,7 +4535,8 @@ var GUIDECODE={"gs": "/* ทะเบียนหนังสือส่ง - G
     var t=GUIDECODE[b.dataset.wcopy];if(!t)return;var o=b.textContent;
     if(b.dataset.wcopy==="gs"){var cc=regCfg(),tk=cc.token;if(!tk){tk=genTok();regCfgSave({url:cc.url,token:tk});}
       t=t.replace('"เปลี่ยนเป็นรหัสลับของคุณ"','"'+tk.replace(/[^A-Za-z0-9_\-]/g,"")+'"');}
-    var done=function(){b.textContent="คัดลอกแล้ว ✓ ไปกด Ctrl+V ได้เลย";setTimeout(function(){b.textContent=o;},3500);};
+    var done=function(){b.textContent="คัดลอกแล้ว ✓ ไปกด Ctrl+V ได้เลย";setTimeout(function(){b.textContent=o;},3500);
+      var sd=b.closest(".wzs"),dn=sd&&sd.querySelector(".wzdone");if(sd){st["c"+sd.dataset.s]=1;sv();}if(dn)dn.hidden=false;};
     var fail=function(){toast("คัดลอกไม่สำเร็จ ลองใหม่อีกครั้ง");};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fail);
     else{try{var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var r=document.execCommand("copy");a.remove();r?done():fail();}catch(_){fail();}}});
@@ -4537,7 +4548,7 @@ var GUIDECODE={"gs": "/* ทะเบียนหนังสือส่ง - G
     regCall({op:"ping"}).then(function(j){
       if(!j.ver){m.className="wzmsg bad";m.textContent="เชื่อมต่อได้ แต่โค้ดยังเป็นรุ่นเก่า ย้อนไปขั้น 2 วางโค้ดใหม่ แล้วเผยแพร่เป็น “เวอร์ชันใหม่”";return;}
       if(!j.drive){m.className="wzmsg bad";m.textContent="เชื่อมต่อได้ แต่ยังไม่ได้อนุญาต Google Drive ทำขั้น 3 และ 4 (เลือก authorize › เรียกใช้ › อนุญาต) แล้วเผยแพร่เป็นเวอร์ชันใหม่ และกดเชื่อมต่อซ้ำ";return;}
-      m.className="wzmsg good";m.textContent="เชื่อมต่อสำเร็จ ✓ (มี "+j.count+" รายการ) เก็บไฟล์ PDF ได้";st[5]=1;sv();paint();$("wizShare").hidden=false;regShareUi();regFlush&&regFlush().then(regListLoad);regCountUpd();
+      m.className="wzmsg good";m.textContent="เชื่อมต่อสำเร็จ ✓ (มี "+j.count+" รายการ) เก็บไฟล์ PDF ได้";st[1]=st[2]=st[3]=st[4]=st[5]=1;sv();paint();copyBtns();$("wizShare").hidden=false;regShareUi();regFlush&&regFlush().then(regListLoad);regCountUpd();
     }).catch(function(e){m.className="wzmsg bad";var x=String(e&&e.message||e);
       m.textContent=/รหัสลับ/.test(x)?"รหัสลับไม่ตรงกับในโค้ด ย้อนไปขั้น 2 กด “คัดลอกโค้ด” วางทับใหม่ แล้วเผยแพร่เป็นเวอร์ชันใหม่ และกดเชื่อมต่อซ้ำ":"เชื่อมต่อไม่สำเร็จ: "+x+" (เช็กว่าตั้ง “ผู้ที่มีสิทธิ์เข้าถึง” เป็น ทุกคน)";});});
   $("wizShareLink").addEventListener("click",function(){$("regShareLink").click();});
