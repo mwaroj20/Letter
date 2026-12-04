@@ -3837,7 +3837,9 @@ function amssOpen(){
   /* เปิดแท็บว่างไว้ก่อน (กันเบราว์เซอร์บล็อก) แล้วค่อยพาไปเว็บ AMSS เมื่อไฟล์ PDF พร้อม
      ถ้าไปทันที สคริปต์ฝั่ง AMSS จะรอแอปไม่ไหว (ลงทะเบียนช้า) แล้วกรอกโดยไม่แนบไฟล์ */
   if(!window.claude){try{w=window.open("about:blank","_blank");}catch(e){}}
-  if(w){sendWin=w;lastSend.pending=true;}
+  if(w){sendWin=w;lastSend.pending=true;
+    try{w.document.open();w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รอสักครู่… กำลังเตรียมส่ง AMSS+</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:600 22px/1.5 system-ui,Tahoma,sans-serif;color:#233a8c;background:#f4f6fb;text-align:center;padding:24px;box-sizing:border-box}.sp{width:46px;height:46px;border:5px solid #d3d9ea;border-top-color:#233a8c;border-radius:50%;animation:r 0.9s linear infinite}@keyframes r{to{transform:rotate(360deg)}}small{display:block;font:400 15px/1.5 system-ui,Tahoma,sans-serif;color:#5a6477;margin-top:4px}</style></head><body><div class="sp"></div><div>รอสักครู่…<small>กำลังเตรียมไฟล์และเปิดหน้า AMSS+<br>กรุณาอย่าปิดหน้านี้</small></div></body></html>');w.document.close();}catch(_){}
+  }
   return w;
 }
 function amssNav(){var ls=lastSend;if(!ls||!ls.pending||!sendWin)return;ls.pending=false;try{sendWin.location.href=sendUrl();}catch(_){try{window.open(sendUrl(),"_blank");}catch(__){}}}
