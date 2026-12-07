@@ -304,6 +304,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 .paper .body p[data-cont]{text-indent:0!important;margin-top:0!important}
 .paper .body p{white-space:pre-wrap}
 .paper .body p[data-ni]{text-indent:0}
+.paper .body p[data-al=c]{text-align:center;text-indent:0}.paper .body p[data-al=r]{text-align:right;text-indent:0}.paper .body p[data-al=j]{text-align:justify}.paper .body p[data-al=h]{text-align:center;text-indent:0;font-weight:700}
 .pgband{position:absolute;left:0;right:0;height:16px;background:#d3d9e8;pointer-events:none;display:flex;align-items:center;justify-content:center;font:600 10px/1 system-ui,sans-serif;color:#5b6477;box-shadow:inset 0 3px 4px -3px rgba(0,0,0,.3),inset 0 -3px 4px -3px rgba(0,0,0,.3);z-index:2;white-space:nowrap}
 .paper [contenteditable="true"]{outline:none;cursor:text;border-radius:3px;transition:background .15s}
 .paper [contenteditable="true"]:hover{background:rgba(47,91,216,.07)}
@@ -551,6 +552,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
         <button type="button" id="fm-u" title="ขีดเส้นใต้ (Ctrl+U)" aria-label="ขีดเส้นใต้"><span class="tg tgu">U</span></button>
       </div>
       <div class="tbg" role="group" aria-label="ขนาดตัวอักษร"><span class="tg tga" aria-hidden="true">Aa</span><select id="fm-size" title="ขนาดตัวอักษร (เลือกข้อความก่อน)" aria-label="ขนาดตัวอักษร"><option value="0">ปกติ</option><option value="10">10</option><option value="12">12</option><option value="14">14</option><option value="18">18</option><option value="20">20</option><option value="22">22</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="48">48</option></select></div>
+      <div class="tbg" role="group" aria-label="จัดแนว"><select id="fm-al" title="จัดแนวย่อหน้า (แตะย่อหน้าหรือเลือกข้อความก่อน)" aria-label="จัดแนว"><option value="">จัดแนว</option><option value="l">ชิดซ้าย</option><option value="c">กึ่งกลาง</option><option value="r">ชิดขวา</option><option value="j">ชิดสองข้าง</option><option value="h">หัวเรื่อง</option></select></div>
       <div class="tbg" role="group" aria-label="แทรก">
         <button type="button" id="fm-tbl" title="แทรกตาราง" aria-label="แทรกตาราง"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
         <button type="button" id="fm-img" title="แทรกรูปภาพหรือ QR Code" aria-label="แทรกรูปภาพหรือ QR Code"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></button>
@@ -2204,8 +2206,10 @@ function autoFill(){
   if(ch)save();
 }
 function curSig(){var m=S.sigMode||"default";if(m==="default")return (!DEFSIG.url&&customSig)?customSig:DEFSIG;return m==="custom"?customSig:null;}
+var ALM={"\u206C":"c","\u206D":"r","\u206E":"j","\u206F":"h"},ALC={c:"\u206C",r:"\u206D",j:"\u206E",h:"\u206F"};
+function alSplit(t){var m=ALM[t.charAt(0)];return m?[m,t.slice(1)]:["",t];}
 var FMK={"⁢":"b","⁣":"i","⁤":"u"},SZL=[0,10,12,14,18,20,22,24,28,32,36,48];
-function fmStrip(t){return String(t==null?"":t).replace(/⁪⁡*⁫/g,"").replace(/[⁢⁣⁤]/g,"");}
+function fmStrip(t){return String(t==null?"":t).replace(/⁪⁡*⁫/g,"").replace(/[⁢⁣⁤\u206C-\u206F]/g,"");}
 function fmSeg(t){var o=[],st={b:0,i:0,u:0,z:0},cur="";t=String(t||"");
   function flush(){if(cur){o.push({t:cur,b:st.b,i:st.i,u:st.u,z:st.z});cur="";}}
   for(var k=0;k<t.length;k++){var c=t.charAt(k),f=FMK[c];
@@ -2259,7 +2263,7 @@ function sheetHTML(edit){
   var er=enclRows();
   er.forEach(function(t,i){h+='<div class="lbl enc'+(i?' more':' more')+'"><span'+(i?' style="visibility:hidden"':'')+'>สิ่งที่ส่งมาด้วย</span><span>'+hl(t)+'</span></div>';});
   h+='<div class="body"'+E("body","พิมพ์เนื้อหาหนังสือ")+'>'+bodyLines(S.body).map(function(t){{var ti=tblLine(t);if(ti)return tblHtml(ti,edit,hl);}if(imgLine(t))return "";
-  var ni=t.charAt(0)==="\u2060";if(ni)t=t.slice(1);return '<p'+(ni?' data-ni="1"':'')+'>'+(fmStrip(t)===""?'<br>':fmHtml(t,hl))+'</p>';}).join("")+(function(){var Ls=bodyLines(S.body);return Ls.length&&tblLine(Ls[Ls.length-1])?'<p><br></p>':'';})()+'</div>';
+  var ni=t.charAt(0)==="\u2060";if(ni)t=t.slice(1);var as=alSplit(t);t=as[1];return '<p'+(ni?' data-ni="1"':'')+(as[0]?' data-al="'+as[0]+'"':'')+'>'+(fmStrip(t)===""?'<br>':fmHtml(t,hl))+'</p>';}).join("")+(function(){var Ls=bodyLines(S.body);return Ls.length&&tblLine(Ls[Ls.length-1])?'<p><br></p>':'';})()+'</div>';
   if(String(S.closing||"").trim()||edit)h+='<p class="clo"'+E("closing","ประโยคลงท้าย")+' style="text-indent:70.9pt;margin-top:8pt">'+hl(S.closing)+'</p>';
   h+='<p class="sal sl" style="margin-top:16pt"><span class="m">'+esc(S.sal)+'</span></p>';
   var sg=curSig();if(sg)h+='<img class="sigimg ct" alt="" src="'+sg.url+'">';else h+='<p class="sal" style="height:44pt"></p>';
@@ -2356,7 +2360,7 @@ function pgLines(p,pb,sc){
 }
 function pgSplit(p,at){
   var r=document.createRange();r.setStart(at.node,at.off);r.setEnd(p,p.childNodes.length);
-  var fr=r.extractContents(),p2=document.createElement("p");p2.setAttribute("data-cont","1");p2.appendChild(fr);
+  var fr=r.extractContents(),p2=document.createElement("p");p2.setAttribute("data-cont","1");if(p.hasAttribute("data-al"))p2.setAttribute("data-al",p.getAttribute("data-al"));p2.appendChild(fr);
   p.parentNode.insertBefore(p2,p.nextSibling);return p2;
 }
 function paginate(paper){
@@ -2456,7 +2460,7 @@ function readBody(ed){
     if(n.nodeType===1&&n.hasAttribute("data-tbl")){if(!n.hasAttribute("data-cont"))L.push(tblMark(n.getAttribute("data-tbl")));return;}
     if(n.nodeType===1&&n.hasAttribute("data-img")){L.push(IMGM+n.getAttribute("data-img"));return;}
     var t=fmSer(n);
-    if(n.nodeType===1&&n.hasAttribute("data-cont")&&L.length)L[L.length-1]+=t;else L.push((n.nodeType===1&&n.hasAttribute("data-ni")?"\u2060":"")+t);});
+    if(n.nodeType===1&&n.hasAttribute("data-cont")&&L.length)L[L.length-1]+=t;else L.push((n.nodeType===1&&n.hasAttribute("data-ni")?"\u2060":"")+(n.nodeType===1?(ALC[n.getAttribute("data-al")]||""):"")+t);});
   while(L.length&&L[L.length-1]==="")L.pop();
   return L.join("\n");
 }
@@ -2518,7 +2522,17 @@ $("rulerBtn").addEventListener("click",function(){try{localStorage.setItem("ltr.
 var lastBodyRange=null;
 document.addEventListener("selectionchange",function(){var sl=getSelection();if(!sl||!sl.rangeCount)return;var ed=edOf(sl.anchorNode);
   if(ed&&ed.dataset.e==="body"){lastBodyRange=sl.getRangeAt(0).cloneRange();
-    var z=fmState(sl.anchorNode,ed).z;var sel=$("fm-size");if(sel&&document.activeElement!==sel)sel.value=sel.querySelector('option[value="'+z+'"]')?String(z):"0";}});
+    var z=fmState(sl.anchorNode,ed).z;var sel=$("fm-size");if(sel&&document.activeElement!==sel)sel.value=sel.querySelector('option[value="'+z+'"]')?String(z):"0";
+    var al=$("fm-al"),pp=sl.anchorNode&&(sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentNode);pp=pp&&pp.closest?pp.closest("p"):null;if(al&&document.activeElement!==al)al.value=(pp&&pp.getAttribute("data-al"))||"";}});
+function alHead(p){while(p&&p.hasAttribute("data-cont")&&p.previousElementSibling&&p.previousElementSibling.tagName==="P")p=p.previousElementSibling;return p;}
+$("fm-al").addEventListener("change",function(){
+  var v=this.value,ed=sheet.querySelector('[data-e="body"]');this.value="";if(!v)return;
+  if(!ed||!lastBodyRange||!ed.contains(lastBodyRange.commonAncestorContainer)){toast("แตะในย่อหน้าของหนังสือก่อน แล้วเลือกจัดแนว");return;}
+  var heads=[];[].slice.call(ed.querySelectorAll("p")).forEach(function(p){if(p.classList.contains("imgp"))return;var ok=false;try{ok=lastBodyRange.intersectsNode(p);}catch(_){}
+    if(ok){var h=alHead(p);if(heads.indexOf(h)<0)heads.push(h);}});
+  if(!heads.length){toast("แตะในย่อหน้าของหนังสือก่อน แล้วเลือกจัดแนว");return;}
+  heads.forEach(function(h){var q=h;do{if(v==="l")q.removeAttribute("data-al");else q.setAttribute("data-al",v);q=q.nextElementSibling;}while(q&&q.tagName==="P"&&q.hasAttribute("data-cont"));});
+  syncFromPreview(ed);liveSoon();histFlush();});
 $("fm-size").addEventListener("change",function(){
   var v=parseInt(this.value,10)||0,ed=sheet.querySelector('[data-e="body"]');
   if(!ed||!lastBodyRange||!ed.contains(lastBodyRange.commonAncestorContainer)){toast("แตะในเนื้อหาของหนังสือ แล้วลากเลือกข้อความที่ต้องการก่อน");return;}
@@ -3017,7 +3031,7 @@ function labTab(l){return Math.round((estPt(l)*1.08+4.5)*20);}
 function buildDocx(){
   var D=window.docx,FONT="TH SarabunPSK",F={ascii:FONT,hAnsi:FONT,cs:FONT,eastAsia:FONT};
   var T=function(t){return new D.TextRun({text:tn(t),font:F,size:32});};
-  var FR=function(t){var g=fmSeg(t);if(!g.length)return [T("")];return g.map(function(x){var o={text:tn(x.t),font:F,size:x.z?Math.round(x.z*2):32};if(x.b)o.bold=true;if(x.i)o.italics=true;if(x.u)o.underline={};return new D.TextRun(o);});};
+  var FR=function(t,hb){var g=fmSeg(t);if(!g.length)return [T("")];return g.map(function(x){var o={text:tn(x.t),font:F,size:x.z?Math.round(x.z*2):32};if(x.b||hb)o.bold=true;if(x.i)o.italics=true;if(x.u)o.underline={};return new D.TextRun(o);});};
   var TAB=function(){return new D.TextRun({children:[new D.Tab()],font:F,size:32});};
   var P=function(ch,o){return new D.Paragraph(Object.assign({children:ch},o||{}));};
   var CEN=D.AlignmentType.CENTER,LEFT=D.TabStopType.LEFT,R=4635,C=3715,out=[];
@@ -3058,7 +3072,9 @@ function buildDocx(){
   FTB0.forEach(function(id){var tb=tblDocx(id);if(tb)out.push(tb);});
   bodyLines(S.body).forEach(function(t,li){var ti=tblLine(t);if(ti){var tb=tblDocx(ti);if(tb){out.push(P([],{spacing:{before:60,after:0},run:{size:8}}));out.push(tb);out.push(P([],{spacing:{before:0,after:0},run:{size:8}}));}return;}
     if(imgLine(t))return;var i=__pi++;(FTB[i]||[]).forEach(function(id){var tb=tblDocx(id);if(tb)out.push(tb);});
-    var ni=t.charAt(0)==="\u2060";if(ni)t=t.slice(1);out.push(P(FR(t).concat(FEXTRA[i]||[]),{indent:{firstLine:ni?0:1418},spacing:{before:i?120:160}}));});
+    var ni=t.charAt(0)==="\u2060";if(ni)t=t.slice(1);var as=alSplit(t);t=as[1];var al=as[0],po={indent:{firstLine:(ni||al==="c"||al==="r"||al==="h")?0:1418},spacing:{before:i?120:160}};
+      if(al)po.alignment={c:D.AlignmentType.CENTER,h:D.AlignmentType.CENTER,r:D.AlignmentType.RIGHT,j:D.AlignmentType.JUSTIFIED}[al];
+      out.push(P(FR(t,al==="h").concat(FEXTRA[i]||[]),po));});
   if(String(S.closing||"").trim())out.push(P([T(S.closing.trim())],{indent:{firstLine:1418},spacing:{before:200}}));
   var sT=Math.round(estPt(S.sal||"")*20),cc=R+sT/2;
   function LF(wTw){return Math.max(0,Math.round(cc-wTw/2));}
