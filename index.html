@@ -134,9 +134,9 @@ textarea{resize:vertical;min-height:70px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #tpls.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
 #tpls.chips button{width:100%;border-radius:10px;text-align:center;line-height:1.25;padding:7px 8px;min-height:40px;display:flex;align-items:center;justify-content:center;border:1px solid transparent;transition:background .12s,border-color .12s}
-#tpls.chips button:hover{border-color:var(--accent)}
-#tpls.chips button:first-child{grid-column:1/-1;background:var(--accent);color:#fff;font-weight:600;font-size:14px;min-height:44px}
-#tpls.chips button:first-child:hover{filter:brightness(1.08)}
+@media(hover:hover){#tpls.chips button:hover{border-color:var(--accent)}}
+#tpls.chips button.sel,#tpls.chips button.sel:hover,#tpls.chips button:first-child.sel{background:#d9480f;color:#fff;font-weight:600;border-color:transparent}
+#tpls.chips button:first-child{grid-column:1/-1;font-weight:600;font-size:14px;min-height:44px}
 @media(max-width:420px){#tpls.chips{grid-template-columns:1fr 1fr}}
 #tblpanel{flex-wrap:nowrap}#tblpanel>*{flex:0 0 auto;white-space:nowrap}
 @media(min-width:701px){#tblpanel{max-width:min(98vw,1180px)}}
@@ -180,7 +180,12 @@ textarea{resize:vertical;min-height:70px}
 .zbar .zsel{display:inline-flex;align-items:center;gap:2px;padding-left:8px;color:var(--muted,#5b6477)}.zbar .zsel select{color:var(--ink,inherit)}
 .zbar .tl{font-size:13px;white-space:nowrap}
 @media (min-width:1200px){.zbar{flex-wrap:nowrap!important;gap:5px!important}.zbar .tbsp{display:none}.zbar .tbg{flex:none;padding:2px}.zbar .tbg button,.zbar .tbg select{min-width:32px;padding:0 6px}.zbar .tbg select{padding-right:20px}.zbar .zsel{padding-left:6px}.zbar .tga{padding-left:6px}}
-@media (min-width:1200px) and (max-width:1439px){.zbar .tl{display:none}}
+@media (min-width:1200px){.zbar .tl{display:none}}
+@media (min-width:1200px) and (max-width:1299px){.zbar{gap:3px!important}.zbar .tbg button,.zbar .tbg select{min-width:28px!important;padding:0 4px!important}.zbar .tbg select{padding-right:18px!important}.zbar .zsel{padding-left:4px}}
+@media (min-width:1440px){.zbar{max-width:900px!important}}
+.zbar .tbg button>.tg{display:block;width:100%;text-align:center}
+.zbar .tbg button[data-al]{padding:0!important;justify-content:center;min-width:32px}.zbar .tbg button[data-al] .tg{display:block;width:100%;text-align:center;font-size:16px;line-height:1}.zbar .tbg button[data-al] svg{margin:0 auto}
+@media (min-width:1200px) and (max-width:1299px){.zbar .tbg button[data-al]{min-width:28px}}
 @media (max-width:420px){.zbar{gap:6px}.zbar .tbg{padding:2px}.zbar .tbg button,.zbar .tbg select{min-width:34px;padding:0 7px}.zbar .tbg select{padding-right:20px}}
 .slipbox .chk{display:flex;gap:8px;align-items:flex-start;font-weight:600;line-height:1.4}.slipbox .chk input{width:20px;height:20px;margin-top:2px;flex:none}.slipbox textarea{margin-top:8px}.linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;font:inherit;cursor:pointer}
 .paper .slipgap{height:10pt;flex:none}.paper .slip{position:relative;border-top:1.2pt dashed #333;padding:4pt var(--mr,59.8pt) 0 var(--ml,72pt);margin-left:calc(-1*var(--ml,72pt));margin-right:calc(-1*var(--mr,59.8pt));line-height:1.3}.paper .slip p.sg{margin-left:231.75pt;text-align:center}.paper .slip~.foot{padding-top:10pt}.paper .slip .cut{position:absolute;top:-10.5pt;left:var(--ml,72pt);background:var(--paper);padding:0 5pt;font-size:11pt;line-height:1;color:#333;white-space:nowrap}.paper .slip p{margin:0;white-space:pre-wrap}.paper .slip p.h{text-align:center;font-weight:700;margin-bottom:3pt}
@@ -279,6 +284,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 .sm-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 12px}
 .sm-bot{display:flex;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}.sm-bot button{flex:1}
 .attitem .cr{font-size:16px}
+.attitem .cr svg{width:32px;height:32px;display:block}.attitem .cr:has(svg){padding:4px}@media (min-width:761px){.attitem .cr svg{width:26px;height:26px}.attitem .cr:has(svg){padding:2px 6px}}
 .sendbtn{background:#e8710a;color:#fff;border:1px solid #c85f00;font-weight:700;font-size:18px;border-radius:12px;padding:13px 16px;min-height:50px;cursor:pointer}
 #btn-send{width:100%}.sendbtn:hover{background:#d96600}.sendbtn:disabled{opacity:.6}
 .sendhint{margin:8px 2px 0;font-size:12.5px;color:#5b6477;line-height:1.5}
@@ -554,7 +560,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
         <button type="button" id="fm-u" title="ขีดเส้นใต้ (Ctrl+U)" aria-label="ขีดเส้นใต้"><span class="tg tgu">U</span></button>
       </div>
       <div class="tbg" role="group" aria-label="ขนาดตัวอักษร"><span class="tg tga" aria-hidden="true">Aa</span><select id="fm-size" title="ขนาดตัวอักษร (เลือกข้อความก่อน)" aria-label="ขนาดตัวอักษร"><option value="0">ปกติ</option><option value="10">10</option><option value="12">12</option><option value="14">14</option><option value="18">18</option><option value="20">20</option><option value="22">22</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="48">48</option></select></div>
-      <div class="tbg" role="group" aria-label="จัดแนว"><select id="fm-al" title="จัดแนวย่อหน้า (แตะย่อหน้าหรือเลือกข้อความก่อน)" aria-label="จัดแนว"><option value="">จัดแนว</option><option value="l">ชิดซ้าย</option><option value="c">กึ่งกลาง</option><option value="r">ชิดขวา</option><option value="j">ชิดสองข้าง</option><option value="h">หัวเรื่อง</option></select></div>
+      <div class="tbg" role="group" aria-label="จัดแนว"><button type="button" data-al="l" title="ชิดซ้าย" aria-label="ชิดซ้าย" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button type="button" data-al="c" title="กึ่งกลาง" aria-label="กึ่งกลาง" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button type="button" data-al="r" title="ชิดขวา" aria-label="ชิดขวา" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button><button type="button" data-al="j" title="ชิดสองข้าง" aria-label="ชิดสองข้าง" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button><button type="button" data-al="h" title="หัวเรื่อง (กึ่งกลาง ตัวหนา)" aria-label="หัวเรื่อง (กึ่งกลาง ตัวหนา)" aria-pressed="false"><span class="tg tgb">H</span></button></div>
       <div class="tbg" role="group" aria-label="แทรก">
         <button type="button" id="fm-tbl" title="แทรกตาราง" aria-label="แทรกตาราง"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
         <button type="button" id="fm-img" title="แทรกรูปภาพหรือ QR Code" aria-label="แทรกรูปภาพหรือ QR Code"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></button>
@@ -2204,12 +2210,14 @@ function autoFill(){
   if(S.autoBody!==false&&S.body!==d.body){S.body=d.body;$("body").value=d.body;ch=true;}
   if(S.autoClosing!==false&&S.closing!==d.closing){S.closing=d.closing;$("closing").value=d.closing;ch=true;}
   var lb=$("autoLbl");if(lb)lb.textContent=S.autoBody!==false?"(เขียนให้อัตโนมัติจากเรื่องที่กรอก แก้ไขได้)":"(หนึ่งบรรทัดคือหนึ่งย่อหน้า)";
+  tplSync();
   syncClosing();
   if(ch)save();
 }
 function curSig(){var m=S.sigMode||"default";if(m==="default")return (!DEFSIG.url&&customSig)?customSig:DEFSIG;return m==="custom"?customSig:null;}
 var ALM={"\u206C":"c","\u206D":"r","\u206E":"j","\u206F":"h"},ALC={c:"\u206C",r:"\u206D",j:"\u206E",h:"\u206F"};
 function alSplit(t){var m=ALM[t.charAt(0)];return m?[m,t.slice(1)]:["",t];}
+var RTI=0;function rtIcon(){var m="rtm"+(++RTI);return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="'+m+'"><rect width="24" height="24" fill="#fff"/><path d="M8.7 12.6A3.5 3.5 0 1 1 10 16" fill="none" stroke="#000" stroke-width="1.7"/><path d="M5.6 12.3h5l-2.5 2.7z" fill="#000"/></mask><path mask="url(#'+m+')" fill="currentColor" d="M3 8.6a2 2 0 0 1 2-2h2.2L8.9 4.4h6.2l1.7 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';}
 var FMK={"⁢":"b","⁣":"i","⁤":"u"},SZL=[0,10,12,14,18,20,22,24,28,32,36,48];
 function fmStrip(t){return String(t==null?"":t).replace(/⁪⁡*⁫/g,"").replace(/[⁢⁣⁤\u206C-\u206F]/g,"");}
 function fmSeg(t){var o=[],st={b:0,i:0,u:0,z:0},cur="";t=String(t||"");
@@ -2525,16 +2533,19 @@ var lastBodyRange=null;
 document.addEventListener("selectionchange",function(){var sl=getSelection();if(!sl||!sl.rangeCount)return;var ed=edOf(sl.anchorNode);
   if(ed&&ed.dataset.e==="body"){lastBodyRange=sl.getRangeAt(0).cloneRange();
     var z=fmState(sl.anchorNode,ed).z;var sel=$("fm-size");if(sel&&document.activeElement!==sel)sel.value=sel.querySelector('option[value="'+z+'"]')?String(z):"0";
-    var al=$("fm-al"),pp=sl.anchorNode&&(sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentNode);pp=pp&&pp.closest?pp.closest("p"):null;if(al&&document.activeElement!==al)al.value=(pp&&pp.getAttribute("data-al"))||"";}});
+    alMark();}});
 function alHead(p){while(p&&p.hasAttribute("data-cont")&&p.previousElementSibling&&p.previousElementSibling.tagName==="P")p=p.previousElementSibling;return p;}
-$("fm-al").addEventListener("change",function(){
-  var v=this.value,ed=sheet.querySelector('[data-e="body"]');this.value="";if(!v)return;
+function alApply(v){
+  var ed=sheet.querySelector('[data-e="body"]');if(!v)return;
   if(!ed||!lastBodyRange||!ed.contains(lastBodyRange.commonAncestorContainer)){toast("แตะในย่อหน้าของหนังสือก่อน แล้วเลือกจัดแนว");return;}
   var heads=[];[].slice.call(ed.querySelectorAll("p")).forEach(function(p){if(p.classList.contains("imgp"))return;var ok=false;try{ok=lastBodyRange.intersectsNode(p);}catch(_){}
     if(ok){var h=alHead(p);if(heads.indexOf(h)<0)heads.push(h);}});
   if(!heads.length){toast("แตะในย่อหน้าของหนังสือก่อน แล้วเลือกจัดแนว");return;}
   heads.forEach(function(h){var q=h;do{if(v==="l")q.removeAttribute("data-al");else q.setAttribute("data-al",v);q=q.nextElementSibling;}while(q&&q.tagName==="P"&&q.hasAttribute("data-cont"));});
-  syncFromPreview(ed);liveSoon();histFlush();});
+  syncFromPreview(ed);liveSoon();histFlush();alMark();}
+[].forEach.call(document.querySelectorAll("#zbar [data-al]"),function(b){b.addEventListener("mousedown",function(e){e.preventDefault();});b.addEventListener("click",function(){alApply(b.getAttribute("data-al"));});});
+function alMark(){var pp=null;try{var sl=getSelection();var n=sl.anchorNode;n=n&&(n.nodeType===1?n:n.parentNode);pp=n&&n.closest?n.closest('[data-e="body"] p'):null;}catch(_){}
+  var cur=(pp&&pp.getAttribute("data-al"))||(pp?"l":"");[].forEach.call(document.querySelectorAll("#zbar [data-al]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-al")===cur?"true":"false");});}
 $("fm-size").addEventListener("change",function(){
   var v=parseInt(this.value,10)||0,ed=sheet.querySelector('[data-e="body"]');
   if(!ed||!lastBodyRange||!ed.contains(lastBodyRange.commonAncestorContainer)){toast("แตะในเนื้อหาของหนังสือ แล้วลากเลือกข้อความที่ต้องการก่อน");return;}
@@ -2951,15 +2962,18 @@ var tplBox=$("tpls");
   b.addEventListener("click",function(){S.autoBody=true;S.autoClosing=true;autoFill();save();schedule();
     if(!String(S.subject||"").trim())toast("กรอกเรื่องก่อน ระบบจะเขียนเนื้อหาให้ทันที");});
   tplBox.appendChild(b);})();
+var TPLCUR=null;
+function tplSync(){if(typeof tplBox==="undefined"||!tplBox)return;var on=S.autoBody!==false?tplBox.firstChild:(TPLCUR&&S.body===TPLCUR.body?TPLCUR.btn:null);
+  [].forEach.call(tplBox.querySelectorAll("button"),function(x){x.classList.toggle("sel",x===on);});}
 function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.textContent=t.label;if(user)b.className="utpl";
   b.addEventListener("click",function(){
     var prev={body:S.body,closing:S.closing,ab:S.autoBody,ac:S.autoClosing,so:S.slipOn,sl:S.slip,sk:S.slipKind,to:S.to,ts:S.toSel,pd:S.parentDone};
-    S.autoBody=false;S.autoClosing=false;S.body=t.body(String(S.org||"").trim()||PH);S.closing=t.closing;
+    S.autoBody=false;S.autoClosing=false;S.body=t.body(String(S.org||"").trim()||PH);S.closing=t.closing;TPLCUR={btn:b,body:S.body};
     if(t.parent)applyParent();if(t.reply)applyReply();if(t.uslip){S.slipOn=true;S.slip=t.uslip;S.slipKind=t.ukind||"";}
     $("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();syncTo();syncSlip();save();schedule();
     toast("ใส่ข้อความตัวอย่าง “"+t.label+"” แล้ว",{label:"ย้อนกลับ",fn:function(){S.body=prev.body;S.closing=prev.closing;S.autoBody=prev.ab;S.autoClosing=prev.ac;S.slipOn=prev.so;S.slip=prev.sl;S.slipKind=prev.sk;S.to=prev.to;S.toSel=prev.ts;S.parentDone=prev.pd;syncTo();syncSlip();$("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();save();schedule();hideToast();}});
   });tplBox.appendChild(b);return b;}
-TPL.forEach(function(t){mkTpl(t);});
+TPL.forEach(function(t){mkTpl(t);});tplSync();
 
 /* signature upload (kept in this browser only) */
 function showSig(){
@@ -3262,7 +3276,7 @@ function renderAtt(){
     var th;if(a.kind==="img"||(a.thumbs&&a.thumbs[0])){th=document.createElement("img");th.className="th";th.src=a.kind==="img"?a.url:a.thumbs[0];th.alt="";}else{th=document.createElement("div");th.className="th";th.textContent="PDF";}
     var nm=document.createElement("div");nm.className="nm";var b=document.createElement("b");b.textContent=a.name;var sp=document.createElement("span");sp.textContent=a.pages+" หน้า";nm.appendChild(b);nm.appendChild(sp);
     it.appendChild(th);it.appendChild(nm);
-    if(a.kind==="img"&&a.src){var cb=document.createElement("button");cb.type="button";cb.className="cr";cb.textContent="✂";cb.title="ตัดขอบ / ปรับภาพ";cb.setAttribute("aria-label","ตัดขอบและปรับภาพ");cb.addEventListener("click",function(){openScan(a.src,a.id);});it.appendChild(cb);var rt=document.createElement("button");rt.type="button";rt.className="cr";rt.textContent="📷";rt.title="ถ่ายหน้านี้ใหม่ (ตำแหน่งเดิม)";rt.setAttribute("aria-label","ถ่ายหน้านี้ใหม่");rt.addEventListener("click",function(){startCam(a.id);});it.appendChild(rt);}
+    if(a.kind==="img"&&a.src){var cb=document.createElement("button");cb.type="button";cb.className="cr";cb.textContent="✂";cb.title="ตัดขอบ / ปรับภาพ";cb.setAttribute("aria-label","ตัดขอบและปรับภาพ");cb.addEventListener("click",function(){openScan(a.src,a.id);});it.appendChild(cb);var rt=document.createElement("button");rt.type="button";rt.className="cr";rt.innerHTML=rtIcon();rt.title="ถ่ายซ่อมหน้านี้ (แทนที่ตำแหน่งเดิม)";rt.setAttribute("aria-label","ถ่ายซ่อมหน้านี้");rt.addEventListener("click",function(){startCam(a.id);});it.appendChild(rt);}
     [["▲",-1,idx===0],["▼",1,idx===ATT.length-1]].forEach(function(d){var bt=document.createElement("button");bt.type="button";bt.textContent=d[0];bt.disabled=d[2];bt.setAttribute("aria-label",d[1]<0?"เลื่อนขึ้น":"เลื่อนลง");
       bt.addEventListener("click",function(){var j=idx+d[1],t=ATT[idx];ATT[idx]=ATT[j];ATT[j]=t;renderAtt();});it.appendChild(bt);});
     var rm=document.createElement("button");rm.type="button";rm.textContent="✕";rm.setAttribute("aria-label","เอาออก");rm.addEventListener("click",function(){ATT.splice(idx,1);renderAtt();});it.appendChild(rm);
@@ -3592,7 +3606,8 @@ async function lvOpen(){
   try{if(caps.focusMode&&caps.focusMode.indexOf("continuous")>=0)await LV.track.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(e){}
   lvCount();lvStatus(LV.retake?"ถ่ายหน้านี้ใหม่ — วางเอกสารให้อยู่ในกรอบ":"วางเอกสารให้อยู่ในกรอบ");LV.on=true;LV.last=0;lvLoop();
 }
-function startCam(rid){LV.retake=(typeof rid==="number")?rid:null;
+var CAMRT=null;
+function startCam(rid){LV.retake=(typeof rid==="number")?rid:null;CAMRT=LV.retake;
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$("attcam").click();return;}
   lvOpen().catch(function(){LV.retake=null;lvStop();$("lvmod").hidden=true;document.body.style.overflow="";
     toast("เปิดกล้องสดไม่ได้ (อาจยังไม่ได้อนุญาตกล้อง)",{label:"ใช้กล้องระบบ",fn:function(){hideToast();$("attcam").click();}});});
@@ -3609,7 +3624,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 $("btn-attfile").addEventListener("click",function(){$("attfile").click();});
 $("btn-attcam").addEventListener("click",startCam);
 $("attfile").addEventListener("change",function(){var f=this.files;addAttachments(f,false).then(function(){$("attfile").value="";});});
-$("attcam").addEventListener("change",function(){var f=this.files;addAttachments(f,true).then(function(){$("attcam").value="";});});
+$("attcam").addEventListener("change",function(){var f=this.files,rid=CAMRT;CAMRT=null;if(rid&&f&&f[0]&&ATT.some(function(x){return x.id===rid;})){var f0=f[0];this.value="";openScan(f0,rid);return;}addAttachments(f,true).then(function(){$("attcam").value="";});});
 /* ---------- ปุ่ม “ส่ง”: รวมเป็น PDF ไฟล์เดียว ตั้งชื่อ/เลือกที่เก็บ แล้วเปิดเว็บส่งหนังสือ ---------- */
 var SEND_URL="http://101.51.2.178/amss-ubn3/index.php?option=book&task=main/send&index=1";
 /* ข้อมูลที่จะกรอกในเว็บส่งหนังสือ (ใช้คู่กับสคริปต์ AMSS-autofill.user.js ที่ติดตั้งในเบราว์เซอร์) */
