@@ -2971,7 +2971,6 @@ function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.
     S.autoBody=false;S.autoClosing=false;S.body=t.body(String(S.org||"").trim()||PH);S.closing=t.closing;TPLCUR={btn:b,body:S.body};
     if(t.parent)applyParent();if(t.reply)applyReply();if(t.uslip){S.slipOn=true;S.slip=t.uslip;S.slipKind=t.ukind||"";}
     $("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();syncTo();syncSlip();save();schedule();
-    toast("ใส่ข้อความตัวอย่าง “"+t.label+"” แล้ว",{label:"ย้อนกลับ",fn:function(){S.body=prev.body;S.closing=prev.closing;S.autoBody=prev.ab;S.autoClosing=prev.ac;S.slipOn=prev.so;S.slip=prev.sl;S.slipKind=prev.sk;S.to=prev.to;S.toSel=prev.ts;S.parentDone=prev.pd;syncTo();syncSlip();$("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();save();schedule();hideToast();}});
   });tplBox.appendChild(b);return b;}
 TPL.forEach(function(t){mkTpl(t);});tplSync();
 
