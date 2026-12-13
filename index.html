@@ -747,6 +747,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
   <div class="insrow"><button type="button" id="insPick" class="primary">เลือกรูปภาพ / ถ่ายภาพ</button><input type="file" id="insFile" accept="image/*" hidden></div>
   <hr style="border:0;border-top:1px solid #e3e7f0;margin:12px 0">
   <div class="fld"><label for="qrTxt">สร้าง QR Code จากลิงก์หรือข้อความ</label><input id="qrTxt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… หรือข้อความ"></div>
+  <label style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px"><input type="checkbox" id="qrShow" checked style="width:auto;margin:0"> แสดงลิงก์ไว้ใต้ QR Code</label>
   <img class="qrprev" id="qrPrev" alt="" hidden>
   <div class="insrow"><button type="button" id="qrGo" class="primary">แทรก QR Code</button> <button type="button" id="insClose">ปิด</button></div>
 </div></div>
@@ -2113,6 +2114,19 @@ function qrDataUrl(text){var q=qrMake(text);if(!q)return "";var n=q.getModuleCou
   var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.fillStyle="#000";
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+qz)*sc,(r+qz)*sc,sc,sc);
   return cv.toDataURL("image/png");}
+/* QR + ข้อความลิงก์ไว้ใต้รูป (ภาพเดียว) ขนาดแสดงของ QR ≈ 110px */
+function qrWithUrl(text,show){var u=qrDataUrl(text);if(!u)return null;var q=qrMake(text),n=q.getModuleCount(),S0=(n+6)*10,sc=110/S0;
+  if(!show)return {u:u,nw:S0,nh:S0,dw:110};
+  var F=Math.round(11/sc),mw=Math.round(300/sc),fnt=F+"px Arial,Tahoma,sans-serif",m=document.createElement("canvas").getContext("2d");m.font=fnt;
+  var lines=[],cur="",t=String(text).replace(/\s+/g," ").trim();
+  for(var i=0;i<t.length;i++){var c=t.charAt(i);if(m.measureText(cur+c).width>mw&&cur){lines.push(cur);cur=c;}else cur+=c;}
+  if(cur)lines.push(cur);if(lines.length>4){lines=lines.slice(0,4);lines[3]=lines[3].slice(0,-1)+"…";}
+  var tw=0;lines.forEach(function(l){tw=Math.max(tw,m.measureText(l).width);});
+  var pad=Math.round(2/sc),W=Math.max(S0,Math.ceil(tw)+2*pad),LH=Math.round(F*1.25),H=S0+lines.length*LH+pad;
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  var ox=Math.round((W-S0)/2);x.fillStyle="#000";for(var r=0;r<n;r++)for(var c2=0;c2<n;c2++)if(q.isDark(r,c2))x.fillRect(ox+(c2+3)*10,(r+3)*10,10,10);
+  x.fillStyle="#000";x.font=fnt;x.textAlign="center";x.textBaseline="top";lines.forEach(function(l,k){x.fillText(l,W/2,S0-pad+k*LH);});
+  return {u:cv.toDataURL("image/png"),nw:W,nh:H,dw:Math.round(W*sc)};}
 var IMGM="⁥",imgStore={};
 function imgLine(t){return t&&t.charAt(0)===IMGM?t.slice(1).trim():"";}
 /* ตารางในเนื้อหา: บรรทัดตัวคั่น \u2066 + ตัวอักษรกว้างศูนย์ (\u200B) จำนวน n ตัว = ตารางรหัส t<n> ข้อมูลอยู่ที่ S.tbls */
@@ -2260,6 +2274,7 @@ function hl(s){return esc(s).replace(/(…+|\.{4,})/g,'<span class="ph">$1</span
 
 /* ---------- preview ---------- */
 function bodyLines(s){var L=String(s||"").replace(/\r/g,"").split("\n").map(function(x){return x.replace(/\s+$/,"");});while(L.length&&L[L.length-1]==="")L.pop();return L;}
+function sfStyle(){var f=S.subjFmt||{},c="";if(f.b)c+="font-weight:700;";if(f.i)c+="font-style:italic;";if(f.u)c+="text-decoration:underline;";if(f.z)c+="font-size:"+f.z+"pt;";return c;}
 function sheetHTML(edit){
   var E=function(k,ph){return edit?' data-e="'+k+'" data-ph="'+ph+'" contenteditable="true" spellcheck="false"':"";};
   var esc=function(x){return escB(tn(x));},hl=function(x){return esc(x).replace(/(…+|\.{4,})/g,'<span class="ph">$1</span>');};
@@ -2267,7 +2282,7 @@ function sheetHTML(edit){
   h+='<img class="garuda" alt="" src="data:image/png;base64,'+GARUDA+'">';
   h+='<div class="no"><p>ที่ '+hl(fullNo())+'</p><div class="adr">'+a.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</div></div>';
     if(dateText(S.date))h+='<p class="ri">'+esc(dateText(S.date))+'</p>';
-  h+='<div class="lbl"><span>เรื่อง</span><span'+E("subject","พิมพ์เรื่อง")+'>'+hl(S.subject)+'</span></div>';
+  h+='<div class="lbl"><span>เรื่อง</span><span'+E("subject","พิมพ์เรื่อง")+(sfStyle()?' style="'+sfStyle()+'"':'')+'>'+hl(S.subject)+'</span></div>';
   h+='<div class="lbl more to"><span>เรียน</span><span>'+hl(S.to)+'</span></div>';
   if(String(S.ref||"").trim()||(edit&&0))h+='<div class="lbl more"><span>อ้างถึง</span><span'+E("ref","อ้างถึง")+'>'+hl(S.ref)+'</span></div>';
   var er=enclRows();
@@ -2529,9 +2544,10 @@ $("rulerH").addEventListener("pointerdown",rmDown);$("rulerV").addEventListener(
 $("rulerBtn").addEventListener("click",function(){try{localStorage.setItem("ltr.ruler",rulerOn()?"0":"1");}catch(_){}layout();});
 
 /* ---------- ขนาดอักษรของข้อความที่เลือก ---------- */
-var lastBodyRange=null;
+var lastBodyRange=null,lastEdKey="";
 document.addEventListener("selectionchange",function(){var sl=getSelection();if(!sl||!sl.rangeCount)return;var ed=edOf(sl.anchorNode);
-  if(ed&&ed.dataset.e==="body"){lastBodyRange=sl.getRangeAt(0).cloneRange();
+  if(ed&&ed.dataset.e==="subject"){lastEdKey="subject";var ss=$("fm-size"),zz=(S.subjFmt&&S.subjFmt.z)||0;if(ss&&document.activeElement!==ss)ss.value=ss.querySelector('option[value="'+zz+'"]')?String(zz):"0";fmtUi();return;}
+  if(ed&&ed.dataset.e==="body"){lastEdKey="body";lastBodyRange=sl.getRangeAt(0).cloneRange();
     var z=fmState(sl.anchorNode,ed).z;var sel=$("fm-size");if(sel&&document.activeElement!==sel)sel.value=sel.querySelector('option[value="'+z+'"]')?String(z):"0";
     alMark();}});
 function alHead(p){while(p&&p.hasAttribute("data-cont")&&p.previousElementSibling&&p.previousElementSibling.tagName==="P")p=p.previousElementSibling;return p;}
@@ -2548,6 +2564,7 @@ function alMark(){var pp=null;try{var sl=getSelection();var n=sl.anchorNode;n=n&
   var cur=(pp&&pp.getAttribute("data-al"))||(pp?"l":"");[].forEach.call(document.querySelectorAll("#zbar [data-al]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-al")===cur?"true":"false");});}
 $("fm-size").addEventListener("change",function(){
   var v=parseInt(this.value,10)||0,ed=sheet.querySelector('[data-e="body"]');
+  if(lastEdKey==="subject"){var sd=sheet.querySelector('[data-e="subject"]');histFlush();S.subjFmt=S.subjFmt||{};S.subjFmt.z=v;if(sd)sd.style.cssText=sfStyle();editDirty=true;save();liveSoon();histFlush();return;}
   if(!ed||!lastBodyRange||!ed.contains(lastBodyRange.commonAncestorContainer)){toast("แตะในเนื้อหาของหนังสือ แล้วลากเลือกข้อความที่ต้องการก่อน");return;}
   ed.focus();var sl=getSelection();sl.removeAllRanges();sl.addRange(lastBodyRange);
   if(sl.isCollapsed){var n=sl.anchorNode,pp=n&&(n.nodeType===1?n:n.parentNode);pp=pp&&pp.closest?pp.closest("p"):null;
@@ -2583,7 +2600,7 @@ function imgClamp(r){var W=sheet.offsetWidth||794,H=sheet.offsetHeight||1123;r.w
 function imgApply(id){var r=S.imgs[id],f=sheet.querySelector('.fimg[data-img="'+id+'"]');if(!r||!f)return;f.style.left=Math.round(r.x)+"px";f.style.top=Math.round(r.y)+"px";f.style.width=Math.round(r.w)+"px";clearTimeout(window.__ppT);window.__ppT=setTimeout(panePlace,150);}
 function imgInsert(rec){
   var id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  var cw=imgCW();rec.w=Math.min(rec.k==="qr"?110:cw*0.5,Math.max(60,rec.nw||300));
+  var cw=imgCW();rec.w=rec.dw?rec.dw:Math.min(rec.k==="qr"?110:cw*0.5,Math.max(60,rec.nw||300));
   var W=sheet.offsetWidth||794;rec.x=(W-rec.w)/2;rec.y=insPos!=null?insPos:300;imgClamp(rec);
   S.imgs=S.imgs||{};S.imgs[id]=rec;imgStore[id]=rec.u;imgSel=id;
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("พื้นที่เก็บข้อมูลในเครื่องเต็ม รูปอาจไม่ถูกบันทึก ลองใช้รูปที่เล็กลง");}
@@ -2598,17 +2615,18 @@ function imgLoad(file){return new Promise(function(res,rej){var fr=new FileReade
 function insOpen(){
   insPos=null;var sl=getSelection(),ed=sl&&sl.rangeCount?edOf(sl.anchorNode):null;
   if(ed){try{var rc=sl.getRangeAt(0).getBoundingClientRect(),pb=sheet.getBoundingClientRect(),sc=imgScale();if(rc&&(rc.height||rc.width))insPos=(rc.bottom-pb.top)/sc+8;}catch(_){}}
-  $("qrTxt").value="";$("qrPrev").hidden=true;$("insmod").hidden=false;}
+  $("qrTxt").value="";$("qrShow").checked=true;$("qrPrev").hidden=true;$("insmod").hidden=false;}
 $("fm-img").addEventListener("click",insOpen);
 $("insClose").addEventListener("click",function(){$("insmod").hidden=true;});
 $("insmod").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
 $("insPick").addEventListener("click",function(){$("insFile").value="";$("insFile").click();});
 $("insFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;
   imgLoad(f).then(function(r){$("insmod").hidden=true;imgInsert(r);toast("แทรกรูปแล้ว ลากเพื่อย้าย ลากจุดสีน้ำเงินมุมขวาล่างเพื่อย่อขยาย");}).catch(function(){toast("เปิดรูปนี้ไม่ได้ ลองรูปชนิดอื่น (JPG หรือ PNG)");});});
-$("qrTxt").addEventListener("input",function(){var t=this.value.trim(),im=$("qrPrev");if(!t){im.hidden=true;return;}var u=qrDataUrl(t);if(u){im.src=u;im.hidden=false;}else im.hidden=true;});
+function qrPrevUi(){var t=$("qrTxt").value.trim(),im=$("qrPrev");if(!t){im.hidden=true;return;}var r=null;try{r=qrWithUrl(t,$("qrShow").checked);}catch(_){}if(r){im.src=r.u;im.hidden=false;}else im.hidden=true;}
+$("qrTxt").addEventListener("input",qrPrevUi);$("qrShow").addEventListener("change",qrPrevUi);
 $("qrGo").addEventListener("click",function(){var t=$("qrTxt").value.trim();if(!t){toast("พิมพ์ลิงก์หรือข้อความที่ต้องการทำ QR ก่อน");return;}
-  var u=qrDataUrl(t);if(!u){toast("ข้อความยาวเกินไปสำหรับ QR Code");return;}
-  $("insmod").hidden=true;imgInsert({u:u,nw:300,nh:300,k:"qr",t:t});toast("แทรก QR Code แล้ว ลากเพื่อย้าย ลากจุดสีน้ำเงินเพื่อย่อขยาย");});
+  var r=null;try{r=qrWithUrl(t,$("qrShow").checked);}catch(_){}if(!r){toast("ข้อความยาวเกินไปสำหรับ QR Code");return;}
+  $("insmod").hidden=true;imgInsert({u:r.u,nw:r.nw,nh:r.nh,dw:r.dw,k:"qr",t:t});toast("แทรก QR Code แล้ว ลากเพื่อย้าย ลากจุดสีน้ำเงินเพื่อย่อขยาย");});
 $("imgW").addEventListener("change",function(){var r=S.imgs[imgSel];if(!r)return;var cx=r.x+r.w/2;r.w=imgCW()*parseInt(this.value,10)/100;imgClamp(r);save();histFlush();imgApply(imgSel);});
 $("imgA").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var r=S.imgs[imgSel];if(!r)return;var W=sheet.offsetWidth||794;
   r.x=b.dataset.a==="l"?MG.l*96/25.4:b.dataset.a==="r"?W-r.w-MG.r*96/25.4:(W-r.w)/2;imgClamp(r);save();histFlush();imgApply(imgSel);});
@@ -2637,27 +2655,29 @@ document.addEventListener("keydown",function(e){
   if(d){e.preventDefault();r.x+=d[0];r.y+=d[1];imgClamp(r);imgApply(imgSel);save();clearTimeout(window.__imgT);window.__imgT=setTimeout(histFlush,500);}});
 
 /* ---------- เลิกทำ / ทำซ้ำ และตัวหนา เอียง ขีดเส้นใต้ ---------- */
-var HK=["subject","to","ref","body","closing"],hist=[],hi=-1,histT=null;
+var EXK=["autoBody","autoClosing","subjFmt","toSel","closingSel","slipOn","slip","slipKind","parentDone"],HK=["subject","to","ref","body","closing"],hist=[],hi=-1,histT=null;
 function imgMeta(){var m={};Object.keys(S.imgs||{}).forEach(function(k){var r=S.imgs[k];m[k]={w:r.w,x:r.x,y:r.y,k:r.k,t:r.t,nw:r.nw,nh:r.nh};});return m;}
-function hsnap(){var o={};HK.forEach(function(k){o[k]=String(S[k]==null?"":S[k]);});o.imgs=imgMeta();o.tbls=JSON.parse(JSON.stringify(S.tbls||{}));return JSON.stringify(o);}
+function hsnap(){var o={};HK.forEach(function(k){o[k]=String(S[k]==null?"":S[k]);});o.imgs=imgMeta();o.tbls=JSON.parse(JSON.stringify(S.tbls||{}));o.ex={};EXK.forEach(function(k){o.ex[k]=S[k]==null?null:S[k];});return JSON.stringify(o);}
 function histUi(){var u=$("fm-undo"),r=$("fm-redo");if(u)u.disabled=!(hi>0||histT);if(r)r.disabled=!(hi<hist.length-1);}
 function histFlush(){clearTimeout(histT);histT=null;var sn=hsnap();if(hist[hi]!==sn){hist=hist.slice(0,hi+1);hist.push(sn);if(hist.length>100)hist.shift();hi=hist.length-1;}histUi();}
 function histSoon(){clearTimeout(histT);histT=setTimeout(histFlush,600);histUi();}
 window.histSoon=histSoon;
 function histApply(sn){var o=JSON.parse(sn);var im={};Object.keys(o.imgs||{}).forEach(function(k){if(imgStore[k]){var r=o.imgs[k];r.u=imgStore[k];im[k]=r;}});S.imgs=im;S.tbls=o.tbls||{};
   HK.forEach(function(k){if(S[k]!==o[k]){S[k]=o[k];var f=$(k);if(f)f.value=o[k];if(k==="body")S.autoBody=false;if(k==="closing"){S.autoClosing=false;}}});
-  try{syncClosing();}catch(_){}
+  if(o.ex)EXK.forEach(function(k){if(o.ex[k]==null)delete S[k];else S[k]=JSON.parse(JSON.stringify(o.ex[k]));});
+  try{syncClosing();}catch(_){}try{syncTo();}catch(_){}try{syncSlip();}catch(_){}
   save();schedule();histUi();}
 function doUndo(){histFlush();if(hi>0){hi--;histApply(hist[hi]);}else toast("ไม่มีอะไรให้เลิกทำ");histUi();}
 function doRedo(){histFlush();if(hi<hist.length-1){hi++;histApply(hist[hi]);}else toast("ไม่มีอะไรให้ทำซ้ำ");histUi();}
 hist=[hsnap()];hi=0;histUi();
 function fmtCmd(c){
   var sl=getSelection(),ed=sl&&sl.rangeCount?edOf(sl.anchorNode):null;
+  if(ed&&ed.dataset.e==="subject"){var sk={bold:"b",italic:"i",underline:"u"}[c];histFlush();S.subjFmt=S.subjFmt||{};S.subjFmt[sk]=S.subjFmt[sk]?0:1;ed.style.cssText=sfStyle();editDirty=true;save();liveSoon();histFlush();fmtUi();return;}
   if(!ed||ed.dataset.e!=="body"){toast("แตะในเนื้อหาของหนังสือ แล้วลากเลือกข้อความที่ต้องการก่อน");return;}
   try{document.execCommand("styleWithCSS",false,false);}catch(_){}
   document.execCommand(c);histFlush();fmtUi();}
 function fmtUi(){var sl=getSelection(),ed=sl&&sl.rangeCount?edOf(sl.anchorNode):null,on=!!(ed&&ed.dataset.e==="body");
-  [["fm-b","bold"],["fm-i","italic"],["fm-u","underline"]].forEach(function(x){var b=$(x[0]),v=false;if(on){try{v=document.queryCommandState(x[1]);}catch(_){}}b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));});}
+  [["fm-b","bold"],["fm-i","italic"],["fm-u","underline"]].forEach(function(x){var b=$(x[0]),v=false;if(on){try{v=document.queryCommandState(x[1]);}catch(_){}}if(ed&&ed.dataset.e==="subject")v=!!(S.subjFmt&&S.subjFmt[x[1]==="bold"?"b":x[1]==="italic"?"i":"u"]);b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v));});}
 $("fm-img").addEventListener("mousedown",function(e){e.preventDefault();});
 [["fm-undo",doUndo],["fm-redo",doRedo],["fm-b",function(){fmtCmd("bold");}],["fm-i",function(){fmtCmd("italic");}],["fm-u",function(){fmtCmd("underline");}]].forEach(function(x){
   var b=$(x[0]);b.addEventListener("mousedown",function(e){e.preventDefault();});b.addEventListener("touchstart",function(e){e.preventDefault();x[1]();},{passive:false});
@@ -2947,7 +2967,7 @@ async function noFix(){
 async function noEnsure(){
   var c=regCfg(),n0=parseInt(S.noNum,10);
   if(!c.url||!c.token){if(!(n0>=1)){toast("กรุณากรอกเลขที่หนังสือ (เริ่มที่ 1)");return false;}return true;}
-  try{var j=await regCall({op:"list"});regRows=j.rows||[];regLoaded=true;}catch(e){}
+  if(!(regLoaded&&Date.now()-(window.__regT||0)<45000)){try{regBusy("กำลังตรวจเลขที่หนังสือ…");var j=await regCall({op:"list"});regRows=j.rows||[];regLoaded=true;window.__regT=Date.now();}catch(e){}}
   noRecalc();
   if(!NOEXP){if(!(n0>=1)){toast("กรุณากรอกเลขที่หนังสือ (เริ่มที่ 1)");return false;}return true;}
   if(!(parseInt(S.noNum,10)>=1)){S.noNum=String(NOEXP.exp);$("no").value=S.noNum;save();render();noUi();return true;}
@@ -2959,7 +2979,7 @@ function bumpNo(rec){if(rec&&rec.bookNo!==fullNo())return;var n=parseInt(String(
 var tplBox=$("tpls");
 (function(){function f(){try{var b=document.querySelector(".bar");if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight+"px");}catch(_){}}f();window.addEventListener("resize",f);window.addEventListener("load",f);setTimeout(f,600);})();
 (function(){var b=document.createElement("button");b.type="button";b.textContent="เขียนให้อัตโนมัติ";b.style.fontWeight="600";
-  b.addEventListener("click",function(){S.autoBody=true;S.autoClosing=true;autoFill();save();schedule();
+  b.addEventListener("click",function(){histFlush();S.autoBody=true;S.autoClosing=true;autoFill();save();schedule();setTimeout(histFlush,200);
     if(!String(S.subject||"").trim())toast("กรอกเรื่องก่อน ระบบจะเขียนเนื้อหาให้ทันที");});
   tplBox.appendChild(b);})();
 var TPLCUR=null;
@@ -2967,10 +2987,11 @@ function tplSync(){if(typeof tplBox==="undefined"||!tplBox)return;var on=S.autoB
   [].forEach.call(tplBox.querySelectorAll("button"),function(x){x.classList.toggle("sel",x===on);});}
 function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.textContent=t.label;if(user)b.className="utpl";
   b.addEventListener("click",function(){
+    histFlush();
     var prev={body:S.body,closing:S.closing,ab:S.autoBody,ac:S.autoClosing,so:S.slipOn,sl:S.slip,sk:S.slipKind,to:S.to,ts:S.toSel,pd:S.parentDone};
     S.autoBody=false;S.autoClosing=false;S.body=t.body(String(S.org||"").trim()||PH);S.closing=t.closing;TPLCUR={btn:b,body:S.body};
     if(t.parent)applyParent();if(t.reply)applyReply();if(t.uslip){S.slipOn=true;S.slip=t.uslip;S.slipKind=t.ukind||"";}
-    $("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();syncTo();syncSlip();save();schedule();
+    $("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();syncTo();syncSlip();save();schedule();histFlush();
   });tplBox.appendChild(b);return b;}
 TPL.forEach(function(t){mkTpl(t);});tplSync();
 
@@ -3020,6 +3041,7 @@ $("tabs").addEventListener("click",function(e){var b=e.target.closest("button[da
 /* ---------- toast ---------- */
 var tt=null;
 function hideToast(){var t=$("toast");t.hidden=true;clearTimeout(tt);}
+function regBusy(m){toast(m);clearTimeout(tt);}
 function toast(msg,act){var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent=msg;t.appendChild(s);
   if(act){var b=document.createElement("button");b.type="button";b.textContent=act.label;b.addEventListener("click",act.fn);t.appendChild(b);}
   t.hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,act?7000:4000);}
@@ -3057,8 +3079,9 @@ function buildDocx(){
   out.push(P([T("ที่ "+fullNo()),TAB(),T(a[0]||"")],{tabStops:[{type:LEFT,position:AL}],indent:{right:-700}}));
   for(var i=1;i<a.length;i++)out.push(P([T(a[i])],{indent:{left:AL,right:-700}}));
   if(dateText(S.date))out.push(P([T(dateText(S.date))],{indent:{left:R}}));
-  function lab(l,v,first){var tab=labTab(l);return P([T(l),TAB(),T(v)],{spacing:{before:first?160:0},tabStops:[{type:LEFT,position:tab}],indent:{left:tab,hanging:tab}});}
-  out.push(lab("เรื่อง",S.subject||"",true));
+  function TV(t,f){var o={text:tn(t),font:F,size:f.z?Math.round(f.z*2):32};if(f.b)o.bold=true;if(f.i)o.italics=true;if(f.u)o.underline={};return new D.TextRun(o);}
+  function lab(l,v,first,f){var tab=labTab(l);return P([T(l),TAB(),f?TV(v,f):T(v)],{spacing:{before:first?160:0},tabStops:[{type:LEFT,position:tab}],indent:{left:tab,hanging:tab}});}
+  out.push(lab("เรื่อง",S.subject||"",true,S.subjFmt));
   out.push(lab("เรียน",S.to||"",false));
   if(String(S.ref||"").trim())out.push(lab("อ้างถึง",S.ref.trim(),false));
   enclRows().forEach(function(t,i){out.push(i?P([T(t)],{indent:{left:labTab("สิ่งที่ส่งมาด้วย")}}):lab("สิ่งที่ส่งมาด้วย",t,false));});
@@ -3856,15 +3879,15 @@ async function regSaveCur(after){var c=regCfg();
   if(!(await noEnsure())){if(after)after(false);return;}
   var rec={id:regId(),bookNo:fullNo(),date:String(S.date||""),to:String(S.to||S.toGroup||"").trim(),subject:subj,note:""};
   var bt=$("btn-reg");bt.disabled=true;
-  try{try{await ensureLib();}catch(_){}if(window.PDFLib){toast("กำลังเตรียมไฟล์ PDF…");var blob=await mergeAttachments(await buildPdfBlob());rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";hideToast();}
+  try{try{await ensureLib();}catch(_){}if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await mergeAttachments(await buildPdfBlob());rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";}
     else toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ จึงลงทะเบียนโดยไม่แนบไฟล์");}
   catch(e){toast("แนบไฟล์ PDF ไม่ได้ จึงลงทะเบียนโดยไม่แนบไฟล์");rec.pdf=undefined;}
   bt.disabled=false;regSend(rec,false,after);}
 function regMark(rec){S.regOK=rec.bookNo+"|"+rec.date;save();}
-function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;
+function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;regBusy("กำลังส่งเข้าทะเบียน"+(rec.pdf?" (แนบ PDF ประมาณ "+Math.round(rec.pdf.length/1024)+" KB)":"")+" กรุณารอสักครู่…");
   regCall({op:"add",rec:rec,force:force}).then(function(j){b.disabled=false;
     if(j.dup){askYes("ลงทะเบียนซ้ำหรือไม่?","เลขที่ "+j.dup.bookNo+" ลงวันที่ "+dateText(j.dup.date)+" ลงทะเบียนไว้แล้ว (ทะเบียนส่งที่ "+j.dup.no+"/"+j.dup.year+")\nต้องการลงทะเบียนซ้ำหรือไม่?","ลงทะเบียนซ้ำ").then(function(y){if(y)regSend(rec,true,after);else if(after)after(false);});return;}
-    regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
+    window.__regT=0;regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
   }).catch(function(e){b.disabled=false;
     if(e.net){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง");if(after)after(true);}
     else{toast("ลงทะเบียนไม่สำเร็จ: "+e.message);if(after)after(false);}});}
