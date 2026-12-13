@@ -183,6 +183,7 @@ textarea{resize:vertical;min-height:70px}
 @media (min-width:601px){.zbar .tl{display:none}}
 @media (min-width:601px) and (max-width:1299px){.zbar{gap:3px!important}.zbar .tbg button,.zbar .tbg select{min-width:28px!important;padding:0 4px!important}.zbar .tbg select{padding-right:18px!important}.zbar .zsel{padding-left:4px}}
 @media (min-width:1440px){.zbar{max-width:900px!important}}
+@media (min-width:601px) and (max-width:1100px){.zbar{gap:5px!important}.zbar .tbg{gap:4px!important;padding:3px 4px!important}.zbar .tbg button,.zbar .tbg select{height:42px!important}.zbar .tbg select{max-width:70px!important;font-size:14px!important}.zbar .zsel{padding-left:2px}}
 .zbar .tbg button>.tg{display:block;width:100%;text-align:center}
 .zbar .tbg button[data-al]{padding:0!important;justify-content:center;min-width:32px}.zbar .tbg button[data-al] .tg{display:block;width:100%;text-align:center;font-size:16px;line-height:1}.zbar .tbg button[data-al] svg{margin:0 auto}
 @media (min-width:1200px) and (max-width:1299px){.zbar .tbg button[data-al]{min-width:28px}}
@@ -235,7 +236,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 .fsteps{display:flex;gap:6px;margin:4px 0 12px}.fsteps i{flex:1;height:5px;border-radius:9px;background:var(--line,#d5dbe8)}.fsteps i.on{background:var(--accent,#2a4bd7)}
 @media (max-width:600px){.pvhead .zbar{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}.pvhead .zbar::-webkit-scrollbar{display:none}.pvhead .zbar .tbg{flex:none}.pvhead .zbar .tbsp{display:none}}
 .pvhead{position:sticky;top:0;z-index:15;background:var(--bg);padding-top:2px;margin-bottom:6px}.pvhead .zbar{margin-bottom:6px}.pvhead .ruler{margin:0 auto}
-@media (max-width:920px){.stagecol{position:static;overflow:visible}.pvhead{top:env(safe-area-inset-top,0px)}}
+@media (max-width:920px){.stagecol{position:static;overflow:visible}.pvhead{top:calc(env(safe-area-inset-top,0px) + var(--tabh,56px))}}
 .sheet{position:absolute;left:0;top:0;transform-origin:0 0;width:595.3pt}
 .status{max-width:794px;margin:12px auto 0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .pill{background:var(--warn-bg);color:var(--warn-ink);border-radius:99px;padding:2px 10px;font-weight:500}
@@ -426,7 +427,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 }
 @media (max-width:920px){
   .app{grid-template-columns:minmax(0,1fr);gap:0}
-  .tabs{display:flex}
+  .tabs{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:21;margin:0 0 8px;box-shadow:0 6px 8px -6px rgba(20,30,60,.25)}
   .app[data-view="form"] .stagecol{display:none}
   .app[data-view="preview"] .panel{display:none}
   .stagecol{position:static}
@@ -2193,7 +2194,8 @@ var TPL=[
  {label:"ขอเชิญเป็นประธาน/เกียรติ",body:function(o){return "ด้วย"+o+"กำหนดจัด"+PH+" ในวันที่ "+PH+" เวลา "+PH+" น. ณ "+PH+"\nในการนี้ จึงขอเชิญท่านเป็น"+PH+" เพื่อเป็นเกียรติแก่งานดังกล่าว";},closing:"จึงเรียนมาเพื่อโปรดทราบ และขอเชิญเป็นเกียรติในงานดังกล่าว"},
  {label:"ติดตามเรื่อง",body:function(o){return "ตามที่"+o+"ได้ส่งหนังสือ"+PH+" ลงวันที่ "+PH+" เรื่อง"+PH+" ไปยังท่านแล้ว นั้น\nจนถึงปัจจุบัน "+o+"ยังไม่ได้รับแจ้งผลการดำเนินการ จึงขอติดตามความคืบหน้าในเรื่องดังกล่าว";},closing:"จึงเรียนมาเพื่อโปรดทราบ และแจ้งผลการดำเนินการให้ทราบด้วย จะขอบคุณยิ่ง"},
  {label:"ขอยืม/คืนพัสดุ",body:function(o){return "ด้วย"+o+"มีความประสงค์จะขอยืม"+PH+" จำนวน "+PH+" เพื่อใช้ใน"+PH+" ระหว่างวันที่ "+PH+" ถึงวันที่ "+PH+"\nและจะส่งคืนในสภาพเรียบร้อยภายในกำหนด";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุเคราะห์"},
- {label:"รับรอง/ยืนยันข้อมูล",body:function(o){return "ตามที่ท่านขอให้"+o+"ตรวจสอบและยืนยันข้อมูล"+PH+" นั้น\n"+o+"ได้ตรวจสอบแล้ว ขอรับรองว่าข้อมูลดังกล่าวถูกต้อง ดังนี้ "+PH;},closing:"จึงเรียนมาเพื่อโปรดทราบ"}
+ {label:"รับรอง/ยืนยันข้อมูล",body:function(o){return "ตามที่ท่านขอให้"+o+"ตรวจสอบและยืนยันข้อมูล"+PH+" นั้น\n"+o+"ได้ตรวจสอบแล้ว ขอรับรองว่าข้อมูลดังกล่าวถูกต้อง ดังนี้ "+PH;},closing:"จึงเรียนมาเพื่อโปรดทราบ"},
+ {label:"รับย้ายครู",body:function(o){return "ตามคำสั่ง/หนังสือ"+PH+" ที่ "+PH+" ลงวันที่ "+PH+" ให้ "+PH+" ตำแหน่ง "+PH+" ย้ายมาปฏิบัติหน้าที่ ณ "+o+" นั้น\nในการนี้ "+o+"ได้รับตัวผู้ดังกล่าวเข้าปฏิบัติหน้าที่ตั้งแต่วันที่ "+PH+" เรียบร้อยแล้ว จึงขอให้ส่งเอกสารที่เกี่ยวข้อง ได้แก่ ก.พ. 7 ประวัติการรับเงินเดือน และ"+PH+" มายัง"+o+" เพื่อดำเนินการต่อไป";},closing:"จึงเรียนมาเพื่อโปรดทราบ และดำเนินการต่อไป"}
 ];
 
 var $=function(id){return document.getElementById(id);};
@@ -2984,6 +2986,7 @@ function bumpNo(rec){if(rec&&rec.bookNo!==fullNo())return;var n=parseInt(String(
 
 /* templates with undo */
 var tplBox=$("tpls");
+(function(){function g(){try{var t=document.getElementById("tabs");if(t&&t.offsetHeight)document.documentElement.style.setProperty("--tabh",(t.offsetHeight+8)+"px");}catch(_){}}g();window.addEventListener("resize",g);window.addEventListener("load",g);setTimeout(g,600);})();
 (function(){function f(){try{var b=document.querySelector(".bar");if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight+"px");}catch(_){}}f();window.addEventListener("resize",f);window.addEventListener("load",f);setTimeout(f,600);})();
 (function(){var b=document.createElement("button");b.type="button";b.textContent="เขียนให้อัตโนมัติ";b.style.fontWeight="600";
   b.addEventListener("click",function(){histFlush();S.autoBody=true;S.autoClosing=true;autoFill();save();schedule();setTimeout(histFlush,200);
