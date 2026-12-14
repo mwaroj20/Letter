@@ -4438,8 +4438,7 @@ function colRender(){
 }
 function colOpen(){
   colSync();
-  $("colName").value=String(S.subject||"").trim().slice(0,80);colRender();colStatus();$("colmod").hidden=false;
-  setTimeout(function(){$("colName").focus();$("colName").select();},30);
+  $("colName").value="";colRender();colStatus();$("colmod").hidden=false;
 }
 function colAdd(){
   var nm=$("colName").value.trim();
