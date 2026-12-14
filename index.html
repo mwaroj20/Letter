@@ -4059,7 +4059,8 @@ function goSend2b(sb){
 (function(){
   function closeAll(){document.querySelectorAll(".ddm").forEach(function(m){m.hidden=true;});document.querySelectorAll("[data-dd]").forEach(function(t){t.setAttribute("aria-expanded","false");});}
   document.querySelectorAll("[data-dd]").forEach(function(t){var m=$(t.getAttribute("data-dd"));
-    t.addEventListener("click",function(e){e.stopPropagation();var was=!m.hidden;closeAll();m.hidden=was;t.setAttribute("aria-expanded",String(!was));});
+    t.addEventListener("click",function(e){e.stopPropagation();var was=!m.hidden;closeAll();m.hidden=was;if(!was)m._ot=Date.now();t.setAttribute("aria-expanded",String(!was));});
+    m.addEventListener("click",function(e){if(m._ot&&Date.now()-m._ot<400){e.stopPropagation();e.preventDefault();}},true);
     m.addEventListener("click",closeAll);});
   document.addEventListener("click",closeAll);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll();});})();
