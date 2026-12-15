@@ -3208,17 +3208,17 @@ async function sheetCanvas(){
     throw new Error("no renderer");
   }finally{m.innerHTML="";}
 }
-async function buildPdfBlob(){
-  var cv=await sheetCanvas(),PW=595.28,PH_=841.89;
+async function buildPdfBlob(opt){
+  var cv=(opt&&opt.cv)||await sheetCanvas(),PW=595.28,PH_=841.89,ks=(opt&&opt.s)||1,kq=(opt&&opt.q)||0.95;
   /* หนังสือยาวหลายหน้า: ตัดทีละหน้า A4 ตรงกับตัวอย่าง */
   var pagePx=Math.round(cv.width*PH_/PW),np=Math.max(1,Math.round(cv.height/pagePx));
   try{await ensureLib();}catch(_){}var P=window.PDFLib,doc=await P.PDFDocument.create();
   doc.setTitle(S.subject||"ส่งหนังสือราชการ");
   for(var i=0;i<np;i++){
-    var sl=document.createElement("canvas");sl.width=cv.width;sl.height=pagePx;
+    var sl=document.createElement("canvas");sl.width=Math.round(cv.width*ks);sl.height=Math.round(pagePx*ks);
     var x=sl.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,sl.width,sl.height);
-    var sh=Math.min(pagePx,cv.height-i*pagePx);if(sh>0)x.drawImage(cv,0,i*pagePx,cv.width,sh,0,0,cv.width,sh);
-    var jpg=await doc.embedJpg(b64u8(sl.toDataURL("image/jpeg",0.95).split(",")[1]));
+    var sh=Math.min(pagePx,cv.height-i*pagePx);if(sh>0)x.drawImage(cv,0,i*pagePx,cv.width,sh,0,0,sl.width,Math.round(sh*ks));
+    var jpg=await doc.embedJpg(b64u8(sl.toDataURL("image/jpeg",kq).split(",")[1]));
     doc.addPage([PW,PH_]).drawImage(jpg,{x:0,y:0,width:PW,height:PH_});
   }
   return new Blob([await doc.save()],{type:"application/pdf"});
@@ -3354,7 +3354,7 @@ function renderAtt(){
     });
   }
 }
-async function mergeAttachments(letterBlob){
+async function mergeAttachments(letterBlob,opt){
   if(!ATT.length)return letterBlob;
   try{await ensureLib();}catch(_){}var P=window.PDFLib;if(!P)throw new Error("lib");
   var out=await P.PDFDocument.load(await letterBlob.arrayBuffer());
@@ -3364,7 +3364,9 @@ async function mergeAttachments(letterBlob){
       var src=await P.PDFDocument.load(a.bytes,{ignoreEncryption:true}),pgs=await out.copyPages(src,src.getPageIndices());
       pgs.forEach(function(p){out.addPage(p);});
     }else{
-      var img=await out.embedJpg(b64u8(a.url.split(",")[1])),W=595.28,H=841.89,m=14,k=Math.min((W-2*m)/a.w,(H-2*m)/a.h),w=a.w*k,h=a.h*k;
+      var iu=a.url,iw=a.w,ih=a.h;
+      if(opt&&opt.m){try{var im0=await new Promise(function(ok,no){var t=new Image();t.onload=function(){ok(t);};t.onerror=no;t.src=a.url;}),sc0=Math.min(1,opt.m/Math.max(im0.naturalWidth,im0.naturalHeight)),c0=document.createElement("canvas");c0.width=Math.max(1,Math.round(im0.naturalWidth*sc0));c0.height=Math.max(1,Math.round(im0.naturalHeight*sc0));var x0=c0.getContext("2d");x0.fillStyle="#fff";x0.fillRect(0,0,c0.width,c0.height);x0.drawImage(im0,0,0,c0.width,c0.height);var u0=c0.toDataURL("image/jpeg",opt.iq||0.7);if(u0.length<iu.length){iu=u0;iw=c0.width;ih=c0.height;}}catch(_){}}
+      var img=await out.embedJpg(b64u8(iu.split(",")[1])),W=595.28,H=841.89,m=14,k=Math.min((W-2*m)/iw,(H-2*m)/ih),w=iw*k,h=ih*k;
       var pg=out.addPage([W,H]);pg.drawImage(img,{x:(W-w)/2,y:(H-h)/2,width:w,height:h});
     }
   }
@@ -3730,7 +3732,23 @@ function sendInfoText(){
 }
 var MIME={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
 function modeExt(){return sendMode==="word"?"docx":"pdf";}
-async function buildForMode(){try{await ensureLib();}catch(_){}return sendMode==="word"?await window.docx.Packer.toBlob(buildDocx()):await mergeAttachments(await buildPdfBlob());}
+function pdfMax(){var v=0;try{v=parseInt(localStorage.getItem("pdfMaxKB"),10);}catch(_){}return (v>100?v:1900)*1024;}
+async function fitPdf(blob){
+  var lim=pdfMax();if(blob.size<=lim)return blob;
+  var mb=function(n){return (n/1048576).toFixed(1)+" MB";},best=blob;
+  regBusy("ไฟล์ใหญ่ "+mb(blob.size)+" กำลังลดขนาดให้ไม่เกิน "+mb(lim)+"…");
+  try{
+    var cv=await sheetCanvas(),L=[{s:.75,q:.82,m:1700,iq:.78},{s:.55,q:.75,m:1300,iq:.66},{s:.42,q:.65,m:1000,iq:.55},{s:.34,q:.55,m:800,iq:.45}];
+    for(var i=0;i<L.length;i++){
+      var b=await mergeAttachments(await buildPdfBlob({cv:cv,s:L[i].s,q:L[i].q}),{m:L[i].m,iq:L[i].iq});
+      if(b.size<best.size)best=b;if(best.size<=lim)break;
+    }
+  }catch(e){}
+  if(best.size<=lim)toast("ลดขนาดไฟล์เหลือ "+mb(best.size)+" แล้ว");
+  else toast("ลดขนาดแล้วเหลือ "+mb(best.size)+" ยังเกินกำหนด "+mb(lim)+" (ถ้ามีไฟล์ PDF แนบ ให้ลดขนาดไฟล์นั้นก่อน)");
+  return best;
+}
+async function buildForMode(){try{await ensureLib();}catch(_){}return sendMode==="word"?await window.docx.Packer.toBlob(buildDocx()):await fitPdf(await mergeAttachments(await buildPdfBlob()));}
 function libReady(){return sendMode==="word"?!!window.docx:!!window.PDFLib;}
 function openSaveDialog(mode){
   sendMode=mode;var ext=modeExt();
