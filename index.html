@@ -4086,12 +4086,13 @@ $("regSaveAdv").addEventListener("click",function(){regRunTest(true);});
 /* แถบคำสั่งด้านบน */
 $("btn-new").addEventListener("click",function(){$("btn-reset").click();});
 function isReg(){return !(parseInt(S.noNum,10)<1)&&S.regOK===fullNo()+"|"+S.date;}
+function heavyAtt(){try{return ATT.some(function(x){return x.kind==="pdf"&&x.bytes&&x.bytes.length>pdfMax();});}catch(_){return false;}}
 function amssOpen(){
   var name=cleanName(S.subject)+".pdf",w=null;
   lastSend={blob:null,name:name,fields:buildFields(name),ready:false,pending:false};
   /* เปิดแท็บว่างไว้ก่อน (กันเบราว์เซอร์บล็อก) แล้วค่อยพาไปเว็บ AMSS เมื่อไฟล์ PDF พร้อม
      ถ้าไปทันที สคริปต์ฝั่ง AMSS จะรอแอปไม่ไหว (ลงทะเบียนช้า) แล้วกรอกโดยไม่แนบไฟล์ */
-  if(!window.claude){try{w=window.open("about:blank","_blank");}catch(e){}}
+  if(!window.claude&&!heavyAtt()){try{w=window.open("about:blank","_blank");}catch(e){}}
   if(w){sendWin=w;lastSend.pending=true;
     try{w.document.open();w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รอสักครู่… กำลังเตรียมส่ง AMSS+</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:600 22px/1.5 system-ui,Tahoma,sans-serif;color:#233a8c;background:#f4f6fb;text-align:center;padding:24px;box-sizing:border-box}.sp{width:46px;height:46px;border:5px solid #d3d9ea;border-top-color:#233a8c;border-radius:50%;animation:r 0.9s linear infinite}@keyframes r{to{transform:rotate(360deg)}}small{display:block;font:400 15px/1.5 system-ui,Tahoma,sans-serif;color:#5a6477;margin-top:4px}</style></head><body><div class="sp"></div><div>รอสักครู่…<small>กำลังเตรียมไฟล์และเปิดหน้า AMSS+<br>กรุณาอย่าปิดหน้านี้</small><small id="st" style="color:#233a8c;font-weight:600"></small></div></body></html>');w.document.close();}catch(_){}
   }
@@ -4107,8 +4108,8 @@ async function amssAuto(early){
   if(lastSend)lastSend.fields=buildFields(lastSend.name);
   /* ไฟล์แนบ PDF ใหญ่: ย่อไฟล์ในหน้านี้ก่อน (เบราว์เซอร์มือถือหยุดงานของแท็บที่อยู่เบื้องหลัง) แล้วค่อยให้แตะเปิด AMSS+ */
   var late=false;
-  try{if(early&&ATT.some(function(x){return x.kind==="pdf"&&x.bytes&&x.bytes.length>pdfMax();})){
-    late=true;try{early.close();}catch(_){}sendWin=null;if(lastSend)lastSend.pending=false;early=null;
+  try{if(!window.claude&&heavyAtt()){
+    late=true;if(early){try{early.close();}catch(_){}}sendWin=null;if(lastSend)lastSend.pending=false;early=null;
   }}catch(_){}
   try{
     try{await ensureLib();}catch(_){}if(!window.PDFLib){amssNav();toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ รอสักครู่แล้วลองใหม่");return;}
@@ -4956,7 +4957,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=229;
+var APPV=230;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
