@@ -3082,7 +3082,7 @@ $("tabs").addEventListener("click",function(e){var b=e.target.closest("button[da
 var tt=null;
 function hideToast(){var t=$("toast");t.hidden=true;clearTimeout(tt);}
 function regBusy(m){toast(m);clearTimeout(tt);}
-function toast(msg,act){var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent=msg;t.appendChild(s);
+function toast(msg,act){try{if(lastSend&&lastSend.pending&&sendWin&&sendWin.document){var se=sendWin.document.getElementById("st");if(se)se.textContent=msg;}}catch(_){}var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent=msg;t.appendChild(s);
   if(act){var b=document.createElement("button");b.type="button";b.textContent=act.label;b.addEventListener("click",act.fn);t.appendChild(b);}
   t.hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,act?7000:4000);}
 
@@ -3366,13 +3366,14 @@ async function mergeAttachments(letterBlob,opt){
       var done=false;
       if(opt&&opt.rp&&opt.m){try{
         if(!a._rj){
-          var lib=await loadPdfJs(),pd=await lib.getDocument({data:a.bytes.slice(0)}).promise,rj={m:opt.m,d:[],w:[],h:[]};
+          var TO=function(p,ms,w){return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error("หมดเวลา "+w));},ms);})]);};
+          var lib=await TO(loadPdfJs(),20000,"โหลดตัวอ่าน PDF"),pd=await TO(lib.getDocument({data:a.bytes.slice(0)}).promise,30000,"เปิดไฟล์แนบ"),rj={m:opt.m,d:[],w:[],h:[]};
           for(var pn=1;pn<=pd.numPages;pn++){
             regBusy("กำลังย่อไฟล์แนบ PDF หน้า "+pn+"/"+pd.numPages+"…");
-            var pgj=await pd.getPage(pn),v0=pgj.getViewport({scale:1}),sc=Math.min(2,opt.m/Math.max(v0.width,v0.height)),vp=pgj.getViewport({scale:sc});
+            var pgj=await TO(pd.getPage(pn),20000,"หน้า "+pn),v0=pgj.getViewport({scale:1}),sc=Math.min(2,opt.m/Math.max(v0.width,v0.height)),vp=pgj.getViewport({scale:sc});
             var cc=document.createElement("canvas");cc.width=Math.max(1,Math.round(vp.width));cc.height=Math.max(1,Math.round(vp.height));
             var cx=cc.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cc.width,cc.height);
-            await pgj.render({canvasContext:cx,viewport:vp}).promise;
+            await TO(pgj.render({canvasContext:cx,viewport:vp}).promise,40000,"วาดหน้า "+pn);
             rj.d.push(cc.toDataURL("image/jpeg",.8));rj.w.push(v0.width);rj.h.push(v0.height);cc.width=cc.height=1;
           }
           if(pd.destroy)try{pd.destroy();}catch(_){}
@@ -3388,7 +3389,7 @@ async function mergeAttachments(letterBlob,opt){
         }
         for(var q2=0;q2<tmp.length;q2++){var im2=await out.embedJpg(b64u8(tmp[q2].split(",")[1])),p2=out.addPage([rj2.w[q2],rj2.h[q2]]);p2.drawImage(im2,{x:0,y:0,width:rj2.w[q2],height:rj2.h[q2]});}
         done=true;
-      }catch(e){}}
+      }catch(e){window.__rpErr=String(e&&e.message||e);}}
       if(!done){var src=await P.PDFDocument.load(a.bytes,{ignoreEncryption:true}),pgs=await out.copyPages(src,src.getPageIndices());
       pgs.forEach(function(p){out.addPage(p);});}
     }else{
@@ -3781,7 +3782,7 @@ async function fitPdf(blob){
     }
   }catch(e){}
   if(best.size<=lim)toast("ลดขนาดไฟล์เหลือ "+mb(best.size)+" แล้ว");
-  else toast("ลดขนาดแล้วเหลือ "+mb(best.size)+" ยังเกินกำหนด "+mb(lim)+" (ลองลดจำนวนหน้าหรือไฟล์แนบ)");
+  else toast("ลดขนาดแล้วเหลือ "+mb(best.size)+" ยังเกินกำหนด "+mb(lim)+(window.__rpErr?" (แปลง PDF แนบไม่สำเร็จ: "+window.__rpErr+")":" (ลองลดจำนวนหน้าหรือไฟล์แนบ)"));
   return best;
 }
 async function buildForMode(){try{await ensureLib();}catch(_){}return sendMode==="word"?await window.docx.Packer.toBlob(buildDocx()):await fitPdf(await mergeAttachments(await buildPdfBlob()));}
@@ -4092,7 +4093,7 @@ function amssOpen(){
      ถ้าไปทันที สคริปต์ฝั่ง AMSS จะรอแอปไม่ไหว (ลงทะเบียนช้า) แล้วกรอกโดยไม่แนบไฟล์ */
   if(!window.claude){try{w=window.open("about:blank","_blank");}catch(e){}}
   if(w){sendWin=w;lastSend.pending=true;
-    try{w.document.open();w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รอสักครู่… กำลังเตรียมส่ง AMSS+</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:600 22px/1.5 system-ui,Tahoma,sans-serif;color:#233a8c;background:#f4f6fb;text-align:center;padding:24px;box-sizing:border-box}.sp{width:46px;height:46px;border:5px solid #d3d9ea;border-top-color:#233a8c;border-radius:50%;animation:r 0.9s linear infinite}@keyframes r{to{transform:rotate(360deg)}}small{display:block;font:400 15px/1.5 system-ui,Tahoma,sans-serif;color:#5a6477;margin-top:4px}</style></head><body><div class="sp"></div><div>รอสักครู่…<small>กำลังเตรียมไฟล์และเปิดหน้า AMSS+<br>กรุณาอย่าปิดหน้านี้</small></div></body></html>');w.document.close();}catch(_){}
+    try{w.document.open();w.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รอสักครู่… กำลังเตรียมส่ง AMSS+</title><style>html,body{height:100%;margin:0}body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:600 22px/1.5 system-ui,Tahoma,sans-serif;color:#233a8c;background:#f4f6fb;text-align:center;padding:24px;box-sizing:border-box}.sp{width:46px;height:46px;border:5px solid #d3d9ea;border-top-color:#233a8c;border-radius:50%;animation:r 0.9s linear infinite}@keyframes r{to{transform:rotate(360deg)}}small{display:block;font:400 15px/1.5 system-ui,Tahoma,sans-serif;color:#5a6477;margin-top:4px}</style></head><body><div class="sp"></div><div>รอสักครู่…<small>กำลังเตรียมไฟล์และเปิดหน้า AMSS+<br>กรุณาอย่าปิดหน้านี้</small><small id="st" style="color:#233a8c;font-weight:600"></small></div></body></html>');w.document.close();}catch(_){}
   }
   return w;
 }
@@ -4104,6 +4105,11 @@ function amssSaveFallback(opened){
 }
 async function amssAuto(early){
   if(lastSend)lastSend.fields=buildFields(lastSend.name);
+  /* ไฟล์แนบ PDF ใหญ่: ย่อไฟล์ในหน้านี้ก่อน (เบราว์เซอร์มือถือหยุดงานของแท็บที่อยู่เบื้องหลัง) แล้วค่อยให้แตะเปิด AMSS+ */
+  var late=false;
+  try{if(early&&ATT.some(function(x){return x.kind==="pdf"&&x.bytes&&x.bytes.length>pdfMax();})){
+    late=true;try{early.close();}catch(_){}sendWin=null;if(lastSend)lastSend.pending=false;early=null;
+  }}catch(_){}
   try{
     try{await ensureLib();}catch(_){}if(!window.PDFLib){amssNav();toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ รอสักครู่แล้วลองใหม่");return;}
     toast("กำลังเตรียมไฟล์ PDF…");
@@ -4111,6 +4117,17 @@ async function amssAuto(early){
     lastSend.blob=blob;
   }catch(e){amssNav();toast("สร้างไฟล์ PDF ไม่สำเร็จ ลองอีกครั้ง");return;}
   sendMode="send";
+  if(late){
+    var lsl=lastSend;
+    toast("เตรียมไฟล์เสร็จแล้ว ("+(lsl.blob.size>=1048576?(lsl.blob.size/1048576).toFixed(2)+" MB":Math.round(lsl.blob.size/1024)+" KB")+")",{label:"เปิด AMSS+ และแนบไฟล์",fn:function(){
+      var w=null;try{w=window.open(sendUrl(),"_blank");}catch(_){}
+      if(!w){amssSaveFallback(false);return;}
+      sendWin=w;lsl.ready=false;lsl.pending=false;
+      toast("กำลังส่งเข้าเว็บส่งหนังสือ AMSS (แนบไฟล์ให้อัตโนมัติ)");
+      setTimeout(function(){if(lastSend===lsl&&!lsl.ready&&!lsl.done){toast("เว็บส่งหนังสือไม่ตอบรับการแนบไฟล์อัตโนมัติ จึงบันทึกไฟล์ให้แนบเอง");amssSaveFallback(true);}},15000);
+    }});
+    return;
+  }
   if(early){
     amssNav();
     pushFill();
@@ -4939,7 +4956,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=227;
+var APPV=229;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
