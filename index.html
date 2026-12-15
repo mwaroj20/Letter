@@ -3365,16 +3365,28 @@ async function mergeAttachments(letterBlob,opt){
     if(a.kind==="pdf"){
       var done=false;
       if(opt&&opt.rp&&opt.m){try{
-        var lib=await loadPdfJs(),pd=await lib.getDocument({data:a.bytes.slice(0)}).promise,tmp=[];
-        for(var pn=1;pn<=pd.numPages;pn++){
-          var pgj=await pd.getPage(pn),v0=pgj.getViewport({scale:1}),sc=Math.min(2,opt.m/Math.max(v0.width,v0.height)),vp=pgj.getViewport({scale:sc});
-          var cc=document.createElement("canvas");cc.width=Math.max(1,Math.round(vp.width));cc.height=Math.max(1,Math.round(vp.height));
-          var cx=cc.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cc.width,cc.height);
-          await pgj.render({canvasContext:cx,viewport:vp}).promise;
-          tmp.push({d:cc.toDataURL("image/jpeg",opt.iq||.6),w:v0.width,h:v0.height});
+        if(!a._rj){
+          var lib=await loadPdfJs(),pd=await lib.getDocument({data:a.bytes.slice(0)}).promise,rj={m:opt.m,d:[],w:[],h:[]};
+          for(var pn=1;pn<=pd.numPages;pn++){
+            regBusy("กำลังย่อไฟล์แนบ PDF หน้า "+pn+"/"+pd.numPages+"…");
+            var pgj=await pd.getPage(pn),v0=pgj.getViewport({scale:1}),sc=Math.min(2,opt.m/Math.max(v0.width,v0.height)),vp=pgj.getViewport({scale:sc});
+            var cc=document.createElement("canvas");cc.width=Math.max(1,Math.round(vp.width));cc.height=Math.max(1,Math.round(vp.height));
+            var cx=cc.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cc.width,cc.height);
+            await pgj.render({canvasContext:cx,viewport:vp}).promise;
+            rj.d.push(cc.toDataURL("image/jpeg",.8));rj.w.push(v0.width);rj.h.push(v0.height);cc.width=cc.height=1;
+          }
+          if(pd.destroy)try{pd.destroy();}catch(_){}
+          a._rj=rj;
         }
-        if(pd.destroy)try{pd.destroy();}catch(_){}
-        for(var q=0;q<tmp.length;q++){var im2=await out.embedJpg(b64u8(tmp[q].d.split(",")[1])),p2=out.addPage([tmp[q].w,tmp[q].h]);p2.drawImage(im2,{x:0,y:0,width:tmp[q].w,height:tmp[q].h});}
+        var rj2=a._rj,tmp=[];
+        for(var q=0;q<rj2.d.length;q++){
+          var im3=await new Promise(function(ok,no){var t=new Image();t.onload=function(){ok(t);};t.onerror=no;t.src=rj2.d[q];});
+          var k2=Math.min(1,opt.m/Math.max(im3.naturalWidth,im3.naturalHeight)),c3=document.createElement("canvas");
+          c3.width=Math.max(1,Math.round(im3.naturalWidth*k2));c3.height=Math.max(1,Math.round(im3.naturalHeight*k2));
+          var x3=c3.getContext("2d");x3.fillStyle="#fff";x3.fillRect(0,0,c3.width,c3.height);x3.drawImage(im3,0,0,c3.width,c3.height);
+          tmp.push(c3.toDataURL("image/jpeg",opt.iq||.6));c3.width=c3.height=1;
+        }
+        for(var q2=0;q2<tmp.length;q2++){var im2=await out.embedJpg(b64u8(tmp[q2].split(",")[1])),p2=out.addPage([rj2.w[q2],rj2.h[q2]]);p2.drawImage(im2,{x:0,y:0,width:rj2.w[q2],height:rj2.h[q2]});}
         done=true;
       }catch(e){}}
       if(!done){var src=await P.PDFDocument.load(a.bytes,{ignoreEncryption:true}),pgs=await out.copyPages(src,src.getPageIndices());
@@ -3755,13 +3767,14 @@ async function fitPdf(blob){
   regBusy("ไฟล์ใหญ่ "+mb(blob.size)+" กำลังลดขนาดให้ไม่เกิน "+mb(lim)+"…");
   try{
     var cv=await sheetCanvas(),L=[{s:.75,q:.82,m:1700,iq:.78},{s:.55,q:.75,m:1300,iq:.66},{s:.42,q:.65,m:1000,iq:.55},{s:.34,q:.55,m:800,iq:.45},{s:.3,q:.5,m:650,iq:.4},{s:.26,q:.45,m:520,iq:.32},{s:.22,q:.4,m:420,iq:.26}];
-    for(var i=0;i<L.length;i++){
+    var pdfBig=ATT.some(function(x){return x.kind==="pdf"&&x.bytes&&x.bytes.length>lim;});
+    for(var i=pdfBig?L.length:0;i<L.length;i++){
       var b=await mergeAttachments(await buildPdfBlob({cv:cv,s:L[i].s,q:L[i].q}),{m:L[i].m,iq:L[i].iq});
       if(b.size<best.size)best=b;if(best.size<=lim)break;
     }
     if(best.size>lim&&ATT.some(function(x){return x.kind==="pdf";})){
       regBusy("มีไฟล์ PDF แนบ กำลังแปลงเป็นภาพเพื่อลดขนาด…");
-      for(var j=0;j<L.length;j++){
+      for(var j=2;j<L.length;j++){
         var b2=await mergeAttachments(await buildPdfBlob({cv:cv,s:L[j].s,q:L[j].q}),{m:L[j].m,iq:L[j].iq,rp:1});
         if(b2.size<best.size)best=b2;if(best.size<=lim)break;
       }
@@ -4926,7 +4939,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=226;
+var APPV=227;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
