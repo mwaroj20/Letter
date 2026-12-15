@@ -4094,7 +4094,7 @@ async function amssAuto(early){
   try{
     try{await ensureLib();}catch(_){}if(!window.PDFLib){amssNav();toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ รอสักครู่แล้วลองใหม่");return;}
     toast("กำลังเตรียมไฟล์ PDF…");
-    var blob=await mergeAttachments(await buildPdfBlob());hideToast();
+    var raw=await mergeAttachments(await buildPdfBlob());hideToast();var blob=await fitPdf(raw);
     lastSend.blob=blob;
   }catch(e){amssNav();toast("สร้างไฟล์ PDF ไม่สำเร็จ ลองอีกครั้ง");return;}
   sendMode="send";
@@ -4926,7 +4926,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=225;
+var APPV=226;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
