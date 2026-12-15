@@ -3732,7 +3732,7 @@ function sendInfoText(){
 }
 var MIME={pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
 function modeExt(){return sendMode==="word"?"docx":"pdf";}
-function pdfMax(){var v=0;try{v=parseInt(localStorage.getItem("pdfMaxKB"),10);}catch(_){}return (v>100?v:950)*1024;}
+function pdfMax(){var v=0;try{v=parseInt(localStorage.getItem("pdfMaxKB"),10);}catch(_){}return (v>100?v:600)*1024;}
 async function fitPdf(blob){
   var lim=pdfMax();if(blob.size<=lim)return blob;
   var mb=function(n){return (n/1048576).toFixed(1)+" MB";},best=blob;
@@ -3864,6 +3864,7 @@ async function runSave(base,go){
     busy(go,false);
   }
   if(wasSend){lastSend={blob:blob,name:name,fields:buildFields(name)};}
+  if(wasSend&&blob&&sendMode!=="word")toast("ขนาดไฟล์ PDF ที่ส่ง "+(blob.size>=1048576?(blob.size/1048576).toFixed(2)+" MB":Math.round(blob.size/1024)+" KB")+" (v222)");
   try{
     if(handle){var wr=await handle.createWritable();await wr.write(blob);await wr.close();}
     else if(window.claude){
