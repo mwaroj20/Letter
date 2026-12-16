@@ -403,7 +403,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .netbar{background:#3a2d12;color:#f1d98a;border-color:#6b5420}:root:not([data-theme="light"]) .netbar button{background:#2a2110;color:#f1d98a;border-color:#6b5420}}
 :root[data-theme="dark"] .netbar{background:#3a2d12;color:#f1d98a;border-color:#6b5420}:root[data-theme="dark"] .netbar button{background:#2a2110;color:#f1d98a;border-color:#6b5420}
 #btn-more.dot::after{content:"";width:9px;height:9px;border-radius:50%;background:#e8710a;margin-left:2px;flex:none}
-.dlgmod.askmod{z-index:260}.askdlg{width:min(400px,100%)}.askbtns{display:flex;gap:10px;justify-content:flex-end}.askbtns button{min-height:42px;padding:6px 18px}.askbtns .danger{background:#c0392b;border-color:#c0392b;color:#fff}
+.dlgmod.askmod{z-index:260}.askdlg{width:min(400px,100%);position:relative}#askX{position:absolute;top:8px;left:8px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;line-height:1;font-size:16px}.askbtns{display:flex;gap:10px;justify-content:flex-end}.askbtns button{min-height:42px;padding:6px 18px}.askbtns .danger{background:#c0392b;border-color:#c0392b;color:#fff}
 
 .dlg.setdlg{width:min(640px,100%);max-height:92vh;overflow:auto}.setdlg .sec{border:0;padding:0;margin:0 0 16px;background:none}.setdlg .sec+.sec{border-top:1px solid #e3e8f0;padding-top:14px}.setdlg .reghead{position:sticky;top:-20px;background:#fff;z-index:1;padding:4px 0 8px}
 
@@ -876,7 +876,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
   </div>
 </div>
 <div class="dlgmod askmod" id="askmod" hidden role="alertdialog" aria-modal="true" aria-labelledby="askTitle">
-  <div class="dlg askdlg">
+  <div class="dlg askdlg"><button type="button" id="askX" hidden aria-label="ปิด" title="ปิด/ยกเลิก">✕</button>
     <h3 id="askTitle" style="margin:0 0 8px"></h3>
     <p id="askMsg" style="margin:0 0 16px;white-space:pre-line;line-height:1.55"></p>
     <div class="askbtns"><button type="button" id="askNo">ยกเลิก</button><button type="button" id="askOk" class="primary">ตกลง</button></div>
@@ -3972,7 +3972,7 @@ async function regSaveCur(after,force){var c=regCfg();
   if(!c.url||!c.token){if(after){toast("ยังไม่ได้ตั้งค่าการเชื่อมต่อทะเบียน (รหัสลับ) กรุณาตั้งค่าที่ไอคอนฟันเฟือง");setOpen();}else regOpen("ใส่รหัสลับก่อน แล้วกด บันทึกลงทะเบียน อีกครั้ง");return;}
   var subj=String(S.subject||"").trim();if(!subj){toast("ยังไม่ได้กรอกเรื่อง จึงยังลงทะเบียนไม่ได้");if(after)after(false);return;}
   if(!(await noEnsure())){if(after)after(false);return;}
-  if(!S.noCirc&&noState().dup){var dv=await dupChoose();if(dv===null){if(after)after(false);return;}
+  if(!force&&!S.noCirc&&(isReg()||noState().dup)){var dv=await dupChoose();if(dv===null){if(after)after(false);return;}
     var dr=dv?await regCircCur():await regReplaceCur();if(dr!=="new"){if(after)after(!!dr);return;}force=true;}
   var rec={id:regId(),bookNo:fullNo(),no:bookNoNum(fullNo())||undefined,date:String(S.date||""),to:String(S.to||S.toGroup||"").trim(),subject:subj,note:""};
   var bt=$("btn-reg");bt.disabled=true;
@@ -3983,7 +3983,7 @@ async function regSaveCur(after,force){var c=regCfg();
 function regMark(rec){S.regOK=rec.bookNo+"|"+rec.date;save();}
 function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;regBusy("กำลังส่งเข้าทะเบียน"+(rec.pdf?" (แนบ PDF ประมาณ "+Math.round(rec.pdf.length/1024)+" KB)":"")+" กรุณารอสักครู่…");
   regCall({op:"add",rec:rec,force:force}).then(function(j){b.disabled=false;
-    if(j.dup){toast("ทะเบียนมีเลขที่นี้อยู่แล้ว กรุณากลับไปที่แท็บแอป “ส่งหนังสือราชการ” เพื่อเลือกว่าจะลงทะเบียนซ้ำไหม");askYes("ลงทะเบียนซ้ำหรือไม่?","เลขที่ "+j.dup.bookNo+" ลงวันที่ "+dateText(j.dup.date)+" ลงทะเบียนไว้แล้ว (ทะเบียนส่งที่ "+j.dup.no+"/"+j.dup.year+")\nต้องการลงทะเบียนซ้ำหรือไม่?","ลงทะเบียนซ้ำ").then(function(y){if(y)regSend(rec,true,after);else if(after)after(false);});return;}
+    if(j.dup){dupChoose().then(async function(v){if(v===null){if(after)after(false);return;}var r=v?await regCircCur():await regReplaceCur();if(r==="new")regSend(rec,true,after);else if(after)after(!!r);});return;}
     window.__regT=0;regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
   }).catch(function(e){b.disabled=false;
     if(e.net){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง");if(after)after(true);}
@@ -4150,7 +4150,7 @@ $("btn-send2").addEventListener("click",function(){
   goSend2(sb);
 });
 /* เลขทะเบียนซ้ำ: เลือก แทนที่ หรือ หนังสือเวียน (ว) */
-function dupChoose(){return askYes("เลขทะเบียนซ้ำ","เลขที่ "+fullNo()+" มีในทะเบียนแล้ว\n\n• แทนที่: เขียนทับรายการเดิมของเลขนี้ด้วยหนังสือฉบับนี้\n• หนังสือเวียน: ส่งเรื่องเดียวกันให้หลายผู้รับ ระบบเติม “ว ” หน้าเลข เป็น "+String(S.noPre||"")+"ว "+String(S.noNum||"").trim()+" และเปลี่ยนรายการเดิมในทะเบียนให้ตรงกัน\n\n(กดนอกกล่องเพื่อยกเลิก)","หนังสือเวียน",false,"แทนที่",true);}
+function dupChoose(){return askYes("เลขทะเบียนซ้ำ","เลขที่ "+fullNo()+" มีในทะเบียนแล้ว\n\n• แทนที่: เขียนทับรายการเดิมของเลขนี้ด้วยหนังสือฉบับนี้\n• หนังสือเวียน: ส่งเรื่องเดียวกันให้หลายผู้รับ ระบบเติม “ว ” หน้าเลข เป็น "+String(S.noPre||"")+"ว "+String(S.noNum||"").trim()+" และเปลี่ยนรายการเดิมในทะเบียนให้ตรงกัน\n\n(กด ✕ มุมซ้ายบนเพื่อยกเลิก)","หนังสือเวียน",false,"แทนที่",true);}
 function dupAsk(sb){dupChoose().then(function(v){
     if(v===null)return;
     withPre("amss",function(){goSend2b(sb,v?"circ":"replace");});
@@ -4306,7 +4306,7 @@ $("helpmod").addEventListener("click",function(e){if(e.target===this)this.hidden
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("helpmod").hidden){$("helpmod").hidden=true;e.stopPropagation();}},true);
 var askRes=null,askCv=false;
 function askYes(title,msg,okLabel,danger,noLabel,cancelNull){return new Promise(function(res){
-  askCv=cancelNull?null:false;
+  askCv=cancelNull?null:false;$("askX").hidden=!cancelNull;$("askTitle").style.paddingLeft=cancelNull?"38px":"";
   $("askNo").textContent=noLabel||"ยกเลิก";
   if(askRes)askRes(false);askRes=res;
   $("askTitle").textContent=title;$("askMsg").textContent=msg;var ok=$("askOk");ok.textContent=okLabel||"ตกลง";ok.className=danger?"danger":"primary";
@@ -4314,6 +4314,7 @@ function askYes(title,msg,okLabel,danger,noLabel,cancelNull){return new Promise(
 function askDone(v){$("askmod").hidden=true;var r=askRes;askRes=null;if(r)r(v);}
 $("askOk").addEventListener("click",function(){askDone(true);});
 $("askNo").addEventListener("click",function(){askDone(false);});
+$("askX").addEventListener("click",function(){askDone(askCv);});
 $("askmod").addEventListener("click",function(e){if(e.target===this)askDone(askCv);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("askmod").hidden){askDone(askCv);e.stopPropagation();}},true);
 /* ---------- ตาราง ---------- */
@@ -5051,7 +5052,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=237;
+var APPV=238;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
