@@ -2962,7 +2962,7 @@ function noUi(){
 /* ตรวจ/แก้เลขที่หนังสือในฟอร์มให้เองเบื้องหลัง */
 function noAuto(){
   if(!NOEXP||isReg()||S.noCirc)return false;
-  var st=noState();if(!(st.dup||st.zero||st.skip))return false;
+  var st=noState();if(!(st.zero||st.skip))return false;
   var prev=String(S.noNum||""),e=NOEXP.exp;
   if(String(S.noKeep||"")===prev)return false;
   S.noNum=String(e);var f=$("no");if(f)f.value=S.noNum;save();schedule();
@@ -3972,6 +3972,8 @@ async function regSaveCur(after,force){var c=regCfg();
   if(!c.url||!c.token){if(after){toast("ยังไม่ได้ตั้งค่าการเชื่อมต่อทะเบียน (รหัสลับ) กรุณาตั้งค่าที่ไอคอนฟันเฟือง");setOpen();}else regOpen("ใส่รหัสลับก่อน แล้วกด บันทึกลงทะเบียน อีกครั้ง");return;}
   var subj=String(S.subject||"").trim();if(!subj){toast("ยังไม่ได้กรอกเรื่อง จึงยังลงทะเบียนไม่ได้");if(after)after(false);return;}
   if(!(await noEnsure())){if(after)after(false);return;}
+  if(!S.noCirc&&noState().dup){var dv=await dupChoose();if(dv===null){if(after)after(false);return;}
+    var dr=dv?await regCircCur():await regReplaceCur();if(dr!=="new"){if(after)after(!!dr);return;}force=true;}
   var rec={id:regId(),bookNo:fullNo(),no:bookNoNum(fullNo())||undefined,date:String(S.date||""),to:String(S.to||S.toGroup||"").trim(),subject:subj,note:""};
   var bt=$("btn-reg");bt.disabled=true;
   try{try{await ensureLib();}catch(_){}if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";}
@@ -4148,8 +4150,8 @@ $("btn-send2").addEventListener("click",function(){
   goSend2(sb);
 });
 /* เลขทะเบียนซ้ำ: เลือก แทนที่ หรือ หนังสือเวียน (ว) */
-function dupAsk(sb){
-  askYes("เลขทะเบียนซ้ำ","เลขที่ "+fullNo()+" มีในทะเบียนแล้ว\n\n• แทนที่: เขียนทับรายการเดิมของเลขนี้ด้วยหนังสือฉบับนี้\n• หนังสือเวียน: ส่งเรื่องเดียวกันให้หลายผู้รับ ระบบเติม “ว ” หน้าเลข เป็น "+String(S.noPre||"")+"ว "+String(S.noNum||"").trim()+" และเปลี่ยนรายการเดิมในทะเบียนให้ตรงกัน\n\n(กดนอกกล่องเพื่อยกเลิก)","หนังสือเวียน",false,"แทนที่",true).then(function(v){
+function dupChoose(){return askYes("เลขทะเบียนซ้ำ","เลขที่ "+fullNo()+" มีในทะเบียนแล้ว\n\n• แทนที่: เขียนทับรายการเดิมของเลขนี้ด้วยหนังสือฉบับนี้\n• หนังสือเวียน: ส่งเรื่องเดียวกันให้หลายผู้รับ ระบบเติม “ว ” หน้าเลข เป็น "+String(S.noPre||"")+"ว "+String(S.noNum||"").trim()+" และเปลี่ยนรายการเดิมในทะเบียนให้ตรงกัน\n\n(กดนอกกล่องเพื่อยกเลิก)","หนังสือเวียน",false,"แทนที่",true);}
+function dupAsk(sb){dupChoose().then(function(v){
     if(v===null)return;
     withPre("amss",function(){goSend2b(sb,v?"circ":"replace");});
   });
@@ -5049,7 +5051,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=236;
+var APPV=237;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
