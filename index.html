@@ -4145,10 +4145,17 @@ $("btn-send2").addEventListener("click",function(){
   if(st.zero||(!isReg()&&(st.skip||st.dup))){noFix().then(function(ok){if(ok)goSend2(sb);});return;}
   goSend2(sb);
 });
-function goSend2(sb){withPre("amss",function(){goSend2b(sb);});}
-function goSend2b(sb){
+function goSend2(sb){withPre("amss",function(){
+  if(!isReg()){goSend2b(sb);return;}
+  /* เลขที่/วันที่นี้ลงทะเบียนไปแล้ว: เตือน แล้วให้เลือกว่าจะบันทึกทะเบียนอีกรายการหรือไม่ */
+  askYes("หนังสือฉบับนี้ลงทะเบียนไว้แล้ว","เลขที่ "+fullNo()+" ลงวันที่ "+dateText(S.date)+" ถูกบันทึกในทะเบียนแล้ว\n\nถ้านี่เป็นหนังสือฉบับใหม่ ให้กด “ยกเลิก” แล้วกด “เริ่มฉบับใหม่” ก่อน เพื่อให้ลงทะเบียนถูกต้อง\n\nถ้าต้องการส่งฉบับนี้ต่อ กด “ดำเนินการต่อ”","ดำเนินการต่อ",false,"ยกเลิก").then(function(go){
+    if(!go)return;
+    askYes("บันทึกลงทะเบียนอีกรายการหรือไม่?","ถ้าไม่บันทึก ระบบจะส่งเข้า AMSS อย่างเดียว ไม่เพิ่มรายการในทะเบียน","บันทึกลงทะเบียนด้วย",false,"ไม่บันทึก ส่งอย่างเดียว").then(function(reg){goSend2b(sb,reg?"again":"skip");});
+  });
+});}
+function goSend2b(sb,mode){
   var early=amssOpen();   /* เปิดแท็บเว็บส่งหนังสือทันทีที่กด (กันเบราว์เซอร์บล็อก) */
-  if(isReg()){amssAuto(early);return;}
+  if(isReg()&&mode!=="again"){amssAuto(early);return;}
   /* ยังไม่ลงทะเบียน: ลงทะเบียนก่อน แล้วส่งต่อให้เอง */
   sb.disabled=true;
   regSaveCur(function(ok){sb.disabled=!toIsDefault();
@@ -4957,7 +4964,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=231;
+var APPV=232;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
