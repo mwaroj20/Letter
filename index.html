@@ -4150,16 +4150,45 @@ function goSend2(sb){withPre("amss",function(){
   /* เลขที่/วันที่นี้ลงทะเบียนไปแล้ว: เตือน แล้วให้เลือกว่าจะบันทึกทะเบียนอีกรายการหรือไม่ */
   askYes("หนังสือฉบับนี้ลงทะเบียนไว้แล้ว","เลขที่ "+fullNo()+" ลงวันที่ "+dateText(S.date)+" ถูกบันทึกในทะเบียนแล้ว\n\nถ้านี่เป็นหนังสือฉบับใหม่ ให้กด “ยกเลิก” แล้วกด “เริ่มฉบับใหม่” ก่อน เพื่อให้ลงทะเบียนถูกต้อง\n\nถ้าต้องการส่งฉบับนี้ต่อ กด “ดำเนินการต่อ”","ดำเนินการต่อ",false,"ยกเลิก").then(function(go){
     if(!go)return;
-    askYes("บันทึกลงทะเบียนอีกรายการหรือไม่?","ถ้าไม่บันทึก ระบบจะส่งเข้า AMSS อย่างเดียว ไม่เพิ่มรายการในทะเบียน","บันทึกลงทะเบียนด้วย",false,"ไม่บันทึก ส่งอย่างเดียว").then(function(reg){goSend2b(sb,reg?"again":"skip");});
+    askYes("จะทำอย่างไรกับทะเบียน?","หนังสือราชการห้ามมีเลขที่ซ้ำ จึงไม่เพิ่มแถวใหม่ให้\n\n• ส่งต่ออย่างเดียว: ใช้เมื่อส่งหนังสือฉบับเดิมให้ผู้รับอีกราย (ระบบเพิ่มชื่อผู้รับในรายการเดิมให้)\n• อัปเดตรายการเดิม: ใช้เมื่อแก้เรื่องหรือเนื้อหาของหนังสือเลขเดิมแล้วส่งใหม่ (แทนที่ข้อมูลและไฟล์ PDF เดิมในทะเบียน)\n\nถ้าเป็นหนังสือฉบับใหม่ ให้กดปิดแล้วกด “เริ่มฉบับใหม่” ก่อน","อัปเดตรายการเดิม",false,"ส่งต่ออย่างเดียว").then(function(upd){goSend2b(sb,upd?"update":"skip");});
   });
 });}
+/* ทะเบียน: หาแถวเดิมของหนังสือเลขนี้ / รวมรายชื่อผู้รับ / อัปเดตรายการเดิม */
+function regCurTo(){return String(S.toGroup||S.to||"").trim();}
+function regMergeTo(old,cur){var a=String(old||"").split(/\s*[,،、]\s*|\n/).map(function(x){return x.trim();}).filter(Boolean);if(cur&&a.indexOf(cur)<0)a.push(cur);return a.join(", ");}
+async function regFindRow(){
+  var c=regCfg();if(!c.url||!c.token)return null;
+  var f=function(){var m=regRows.filter(function(x){return x.bookNo===fullNo()&&x.date===String(S.date||"");});return m.length?m[m.length-1]:null;};
+  var r=f();if(r)return r;
+  var j=await regCall({op:"list"});regRows=j.rows||regRows;regLoaded=true;return f();
+}
+async function regAddRecipient(){
+  try{var r=await regFindRow();if(!r)return;var cur=regCurTo(),nt=regMergeTo(r.to,cur);if(!cur||nt===String(r.to||""))return;
+    await regCall({op:"update",rec:{id:r.id,bookNo:r.bookNo,date:r.date,to:nt,subject:r.subject,note:r.note||""}});r.to=nt;window.__regT=0;
+  }catch(e){toast("เพิ่มชื่อผู้รับในทะเบียนไม่ได้ (ส่งเข้า AMSS ตามปกติ)");}
+}
+async function regUpdateCur(){
+  try{var r=await regFindRow();if(!r){toast("ไม่พบรายการเดิมในทะเบียน");return false;}
+    regBusy("กำลังอัปเดตรายการเดิมในทะเบียน…");
+    var nt=regMergeTo(r.to,regCurTo());
+    await regCall({op:"update",rec:{id:r.id,bookNo:r.bookNo,date:r.date,to:nt,subject:String(S.subject||"").trim(),note:r.note||""}});
+    r.to=nt;r.subject=String(S.subject||"").trim();
+    try{await ensureLib();}catch(_){}
+    if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));regBusy("กำลังอัปโหลดไฟล์ PDF ใหม่เข้าทะเบียน…");await regCall({op:"attach",id:r.id,pdf:await blobB64(blob)});}
+    window.__regT=0;toast("อัปเดตรายการเดิมในทะเบียนแล้ว");return true;
+  }catch(e){toast("อัปเดตทะเบียนไม่ได้: "+(e&&e.message||e));return false;}
+}
 function goSend2b(sb,mode){
   var early=amssOpen();   /* เปิดแท็บเว็บส่งหนังสือทันทีที่กด (กันเบราว์เซอร์บล็อก) */
-  if(isReg()&&mode!=="again"){amssAuto(early);return;}
+  if(isReg()&&mode==="update"){
+    sb.disabled=true;
+    regUpdateCur().then(function(ok){sb.disabled=!toIsDefault();if(ok)amssAuto(early);else if(early){try{early.close();}catch(_){}}});return;
+  }
+  if(isReg()){if(mode==="skip")regAddRecipient();amssAuto(early);return;}
   /* ยังไม่ลงทะเบียน: ลงทะเบียนก่อน แล้วส่งต่อให้เอง */
   sb.disabled=true;
   regSaveCur(function(ok){sb.disabled=!toIsDefault();
-    if(ok)amssAuto(early);else if(early){try{early.close();}catch(_){}}},mode==="again");
+    if(ok)amssAuto(early);else if(early){try{early.close();}catch(_){}}});
 }
 (function(){
   function closeAll(){document.querySelectorAll(".ddm").forEach(function(m){m.hidden=true;});document.querySelectorAll("[data-dd]").forEach(function(t){t.setAttribute("aria-expanded","false");});}
@@ -4964,7 +4993,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=233;
+var APPV=234;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
