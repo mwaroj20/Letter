@@ -3967,7 +3967,7 @@ function regCall(body){if(window.__regMock)return window.__regMock(body);var c=r
    .then(function(j){if(!j||!j.ok)throw new Error((j&&j.err)||"เกิดข้อผิดพลาด");return j;});}
 function regMsg(t){var m=$("regMsg");m.textContent=t||"";m.hidden=!t;}
 function regOpen(msg){var c=regCfg();$("regUrl").value=c.url;$("regTok").value=c.token;$("regNoCfg").hidden=!!(c.url&&c.token);regMsg(msg||"");if(!regRows.length&&regCfg().token)regRows=regCacheGet();regRender();$("regWrap").scrollLeft=0;$("regmod").hidden=false;regScrollHint();regFlush().then(function(){regListLoad();});}
-async function regSaveCur(after){var c=regCfg();
+async function regSaveCur(after,force){var c=regCfg();
   if(!c.url||!c.token){if(after){toast("ยังไม่ได้ตั้งค่าการเชื่อมต่อทะเบียน (รหัสลับ) กรุณาตั้งค่าที่ไอคอนฟันเฟือง");setOpen();}else regOpen("ใส่รหัสลับก่อน แล้วกด บันทึกลงทะเบียน อีกครั้ง");return;}
   var subj=String(S.subject||"").trim();if(!subj){toast("ยังไม่ได้กรอกเรื่อง จึงยังลงทะเบียนไม่ได้");if(after)after(false);return;}
   if(!(await noEnsure())){if(after)after(false);return;}
@@ -3976,11 +3976,11 @@ async function regSaveCur(after){var c=regCfg();
   try{try{await ensureLib();}catch(_){}if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";}
     else toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ จึงลงทะเบียนโดยไม่แนบไฟล์");}
   catch(e){toast("แนบไฟล์ PDF ไม่ได้ จึงลงทะเบียนโดยไม่แนบไฟล์");rec.pdf=undefined;}
-  bt.disabled=false;regSend(rec,false,after);}
+  bt.disabled=false;regSend(rec,!!force,after);}
 function regMark(rec){S.regOK=rec.bookNo+"|"+rec.date;save();}
 function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;regBusy("กำลังส่งเข้าทะเบียน"+(rec.pdf?" (แนบ PDF ประมาณ "+Math.round(rec.pdf.length/1024)+" KB)":"")+" กรุณารอสักครู่…");
   regCall({op:"add",rec:rec,force:force}).then(function(j){b.disabled=false;
-    if(j.dup){askYes("ลงทะเบียนซ้ำหรือไม่?","เลขที่ "+j.dup.bookNo+" ลงวันที่ "+dateText(j.dup.date)+" ลงทะเบียนไว้แล้ว (ทะเบียนส่งที่ "+j.dup.no+"/"+j.dup.year+")\nต้องการลงทะเบียนซ้ำหรือไม่?","ลงทะเบียนซ้ำ").then(function(y){if(y)regSend(rec,true,after);else if(after)after(false);});return;}
+    if(j.dup){toast("ทะเบียนมีเลขที่นี้อยู่แล้ว กรุณากลับไปที่แท็บแอป “ส่งหนังสือราชการ” เพื่อเลือกว่าจะลงทะเบียนซ้ำไหม");askYes("ลงทะเบียนซ้ำหรือไม่?","เลขที่ "+j.dup.bookNo+" ลงวันที่ "+dateText(j.dup.date)+" ลงทะเบียนไว้แล้ว (ทะเบียนส่งที่ "+j.dup.no+"/"+j.dup.year+")\nต้องการลงทะเบียนซ้ำหรือไม่?","ลงทะเบียนซ้ำ").then(function(y){if(y)regSend(rec,true,after);else if(after)after(false);});return;}
     window.__regT=0;regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
   }).catch(function(e){b.disabled=false;
     if(e.net){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง");if(after)after(true);}
@@ -4159,7 +4159,7 @@ function goSend2b(sb,mode){
   /* ยังไม่ลงทะเบียน: ลงทะเบียนก่อน แล้วส่งต่อให้เอง */
   sb.disabled=true;
   regSaveCur(function(ok){sb.disabled=!toIsDefault();
-    if(ok)amssAuto(early);else if(early){try{early.close();}catch(_){}}});
+    if(ok)amssAuto(early);else if(early){try{early.close();}catch(_){}}},mode==="again");
 }
 (function(){
   function closeAll(){document.querySelectorAll(".ddm").forEach(function(m){m.hidden=true;});document.querySelectorAll("[data-dd]").forEach(function(t){t.setAttribute("aria-expanded","false");});}
@@ -4964,7 +4964,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=232;
+var APPV=233;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
