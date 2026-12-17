@@ -3977,7 +3977,7 @@ async function regSaveCur(after,force){var c=regCfg();
   if(!(await noEnsure())){if(after)after(false);return;}
   if(!force&&!S.noCirc&&(isReg()||noState().dup)){var dv=await dupChoose();if(dv===null){if(after)after(false);return;}
     var dr=dv?await regCircCur():await regReplaceCur();if(dr!=="new"){if(after)after(!!dr);return;}force=true;}
-  var rec={id:regId(),bookNo:fullNo(),no:bookNoNum(fullNo())||undefined,date:String(S.date||""),to:String(S.to||S.toGroup||"").trim(),subject:subj,note:""};
+  var rec={id:regId(),bookNo:fullNo(),no:bookNoNum(fullNo())||undefined,date:String(S.date||""),to:regCurTo(),subject:subj,note:""};
   var bt=$("btn-reg");bt.disabled=true;
   try{try{await ensureLib();}catch(_){}if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";}
     else toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ จึงลงทะเบียนโดยไม่แนบไฟล์");}
@@ -4200,7 +4200,8 @@ async function printSeparate(){
   return blob;
 }
 $("toSep").addEventListener("click",function(){printSeparate();});
-function regCurTo(){return String(S.toGroup||S.to||"").trim();}
+/* ผู้รับที่บันทึกในทะเบียน: ถ้าผู้รับเป็น สพป. (ค่าเริ่มต้น) ใช้ชื่อกลุ่มใน AMSS; ถ้าเลือกผู้รับอื่น ใช้ชื่อผู้รับนั้น */
+function regCurTo(){return String((toIsDefault()?(S.toGroup||S.to):S.to)||S.toGroup||"").trim();}
 function regMergeTo(old,cur){var a=String(old||"").split(/\s*[,،、]\s*|\n/).map(function(x){return x.trim();}).filter(Boolean);if(cur&&a.indexOf(cur)<0)a.push(cur);return a.join(", ");}
 function regNoKey(b){return String(b||"").replace(/\s+/g," ").replace(/\/\s*ว\s*(\d+)\s*$/,"/$1").trim();}
 async function regFindByNo(){
@@ -5087,7 +5088,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=244;
+var APPV=245;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
