@@ -4155,7 +4155,7 @@ $("btn-send2").addEventListener("click",function(){
   if(!String(S.subject||"").trim()){toast("ยังไม่ได้กรอกเรื่อง จึงยังส่งไม่ได้");return;}
   var st=noState();
   if(st.zero||(!isReg()&&!S.noCirc&&st.skip)){noFix().then(function(ok){if(ok)goSend2(sb);});return;}
-  if(!S.noCirc&&(st.dup||isReg())){dupAsk(sb);return;}
+  if(!S.noCirc&&(st.dup||(isReg()&&S.sentKey===fullNo()+"|"+S.date))){dupAsk(sb);return;}
   goSend2(sb);
 });
 /* เลขทะเบียนซ้ำ: เลือก แทนที่ หรือ หนังสือเวียน (ว) */
@@ -4167,12 +4167,8 @@ function dupAsk(sb){dupChoose().then(function(v){
 }
 function goSend2(sb){withPre("amss",function(){
   if(S.noCirc){goSend2b(sb,isReg()?"skip":"circ");return;}
-  if(!isReg()){goSend2b(sb);return;}
-  /* เลขที่/วันที่นี้ลงทะเบียนไปแล้ว: เตือน แล้วให้เลือกว่าจะบันทึกทะเบียนอีกรายการหรือไม่ */
-  askYes("หนังสือฉบับนี้ลงทะเบียนไว้แล้ว","เลขที่ "+fullNo()+" ลงวันที่ "+dateText(S.date)+" ถูกบันทึกในทะเบียนแล้ว\n\nถ้านี่เป็นหนังสือฉบับใหม่ ให้กด “ยกเลิก” แล้วกด “เริ่มฉบับใหม่” ก่อน เพื่อให้ลงทะเบียนถูกต้อง\n\nถ้าต้องการส่งฉบับนี้ต่อ กด “ดำเนินการต่อ”","ดำเนินการต่อ",false,"ยกเลิก").then(function(go){
-    if(!go)return;
-    askYes("จะทำอย่างไรกับทะเบียน?","หนังสือราชการห้ามมีเลขที่ซ้ำ จึงไม่เพิ่มแถวใหม่ให้\n\n• ส่งต่ออย่างเดียว: ใช้เมื่อส่งหนังสือฉบับเดิมให้ผู้รับอีกราย (ระบบเพิ่มชื่อผู้รับในรายการเดิมให้)\n• อัปเดตรายการเดิม: ใช้เมื่อแก้เรื่องหรือเนื้อหาของหนังสือเลขเดิมแล้วส่งใหม่ (แทนที่ข้อมูลและไฟล์ PDF เดิมในทะเบียน)\n\nถ้าเป็นหนังสือฉบับใหม่ ให้กดปิดแล้วกด “เริ่มฉบับใหม่” ก่อน","อัปเดตรายการเดิม",false,"ส่งต่ออย่างเดียว").then(function(upd){goSend2b(sb,upd?"update":"skip");});
-  });
+  /* ลงทะเบียนไว้แล้วและยังไม่เคยส่ง AMSS: ส่งต่อเลย (อัปเดตรายการเดิมให้ตรงกับฉบับปัจจุบันเงียบๆ) */
+  goSend2b(sb,isReg()?"update":undefined);
 });}
 /* ทะเบียน: หาแถวเดิมของหนังสือเลขนี้ / รวมรายชื่อผู้รับ / อัปเดตรายการเดิม */
 $("toAll").addEventListener("click",async function(){
@@ -4265,6 +4261,7 @@ async function regUpdateCur(){
   }catch(e){toast("อัปเดตทะเบียนไม่ได้: "+(e&&e.message||e));return false;}
 }
 function goSend2b(sb,mode){
+  S.sentKey=fullNo()+"|"+String(S.date||"");save();
   var early=amssOpen();   /* เปิดแท็บเว็บส่งหนังสือทันทีที่กด (กันเบราว์เซอร์บล็อก) */
   if(mode==="replace"||mode==="circ"){
     sb.disabled=true;
@@ -5090,7 +5087,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=243;
+var APPV=244;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
