@@ -3989,9 +3989,15 @@ function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;regBusy("�
     if(e.net){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง");if(after)after(true);}
     else{toast("ลงทะเบียนไม่สำเร็จ: "+e.message);if(after)after(false);}});}
 function regFlush(){var q=regQGet();if(!q.length||!regCfg().url||!regCfg().token)return Promise.resolve();
-  var left=[],p=Promise.resolve();
-  q.forEach(function(rec){p=p.then(function(){return regCall({op:"add",rec:rec,force:true});}).catch(function(e){left.push(rec);});});
-  return p.then(function(){regQSet(left);if(q.length>left.length)toast("ส่งรายการที่ค้างเข้าทะเบียนแล้ว "+(q.length-left.length)+" รายการ");});}
+  var left=[],skipped=0,p=regCall({op:"list"}).then(function(j){regRows=j.rows||regRows;regLoaded=true;}).catch(function(){});
+  q.forEach(function(rec){p=p.then(function(){
+    var m=/^(\d{4})/.exec(rec.date||""),y=m?+m[1]+543:thYear(),k=regNoKey(rec.bookNo);
+    if(regRows.some(function(x){return +x.year===y&&regNoKey(x.bookNo)===k;})){skipped++;return null;}   /* เลขนี้มีในทะเบียนแล้ว: ไม่เพิ่มซ้ำ */
+    return regCall({op:"add",rec:rec,force:true}).then(function(j){if(j&&j.rec)regRows.push(j.rec);});}).catch(function(e){left.push(rec);});});
+  return p.then(function(){regQSet(left);var ok=q.length-left.length-skipped;
+    if(ok>0)toast("ส่งรายการที่ค้างเข้าทะเบียนแล้ว "+ok+" รายการ");
+    if(skipped)toast("รายการค้าง "+skipped+" รายการ มีเลขที่นี้ในทะเบียนอยู่แล้ว จึงไม่เพิ่มซ้ำ (ลบออกจากรายการรอส่ง)");
+    regCacheSet(regRows);noRecalc();});}
 var RCK="ltr.regrows.v1";
 function regCacheGet(){try{var a=JSON.parse(localStorage.getItem(RCK)||"null");return Array.isArray(a)?a:[];}catch(_){return [];}}
 function regCacheSet(a){try{localStorage.setItem(RCK,JSON.stringify(a));}catch(_){}}
@@ -5052,7 +5058,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=238;
+var APPV=239;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
