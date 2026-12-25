@@ -435,6 +435,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 @media (max-width:920px){
   .app{grid-template-columns:minmax(0,1fr);gap:0}
   .tabs{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:21;margin:0 0 8px;box-shadow:0 6px 8px -6px rgba(20,30,60,.25)}
+  @media (min-width:761px){.tabs{top:calc(env(safe-area-inset-top,0px) + var(--barh,0px))}}
   .app[data-view="form"] .stagecol{display:none}
   .app[data-view="preview"] .panel{display:none}
   .stagecol{position:static}
@@ -5095,7 +5096,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=251;
+var APPV=252;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
