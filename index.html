@@ -26,7 +26,7 @@ if(missing.length&&!did){
 })();</script>
 
 <style>html,body{margin:0}[hidden]{display:none!important}</style>
-<script>try{var __u=JSON.parse(localStorage.getItem("ltr.ui.v1")||"{}");if(__u.theme==="light"||__u.theme==="dark")document.documentElement.setAttribute("data-theme",__u.theme);if(__u.big)document.documentElement.setAttribute("data-big","1");}catch(e){}</script>
+<script>try{var __u=JSON.parse(localStorage.getItem("ltr.ui.v1")||"{}");if(__u.theme==="light"||__u.theme==="dark")document.documentElement.setAttribute("data-theme",__u.theme);if(/^(milk|mint|peach)$/.test(__u.theme||""))document.documentElement.setAttribute("data-tone",__u.theme);if(__u.big)document.documentElement.setAttribute("data-big","1");}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c3f9c">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -443,6 +443,29 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 }
 @media (max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}.panel{padding-inline:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ธีมโทนสบายตา */
+:root[data-tone="milk"]{--bg:#e7f0f8;--field:#f3f8fc;--line:#c5d6e6;--accent:#245b96;--accent-soft:#dbe8f6}
+:root[data-tone="mint"]{--bg:#e4f0e9;--field:#f2f9f5;--line:#c0d8c9;--accent:#2c6a50;--accent-soft:#d6ebdf}
+:root[data-tone="peach"]{--bg:#f6e9de;--field:#fcf5ef;--line:#e3cdbb;--accent:#a24d22;--accent-soft:#f6dfcf}
+@media (prefers-color-scheme: dark){
+:root[data-tone="milk"]{--bg:#0f1822;--surface:#172330;--field:#111c27;--line:#2a3b4d;--accent:#8cb8ec;--accent-fg:#0b1a2b;--accent-soft:#20364d;color-scheme:dark}
+:root[data-tone="mint"]{--bg:#0f1a15;--surface:#16241d;--field:#101b16;--line:#28403a;--accent:#8fd1b0;--accent-fg:#0a1b12;--accent-soft:#1d352a;color-scheme:dark}
+:root[data-tone="peach"]{--bg:#1c1512;--surface:#271d18;--field:#1d1612;--line:#44342b;--accent:#f0b08a;--accent-fg:#2a1408;--accent-soft:#3a2a20;color-scheme:dark}}
+
+:root[data-tone="milk"] .dlgmod{--accent:#245b96;--accent-soft:#dbe8f6}
+:root[data-tone="mint"] .dlgmod{--accent:#2c6a50;--accent-soft:#d6ebdf}
+:root[data-tone="peach"] .dlgmod{--accent:#a24d22;--accent-soft:#f6dfcf}
+/* ตั้งค่าแบบหมวดพับได้ */
+.setdlg .sechd{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 2px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:#1b2233;border-radius:10px}
+.setdlg .sechd .sht{font-weight:700;font-size:16px;color:var(--accent);flex:none}
+.setdlg .sechd .shs{flex:1;min-width:0;font-size:13.5px;color:#5b6477;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setdlg .sechd svg{flex:none;width:20px;height:20px;transition:transform .15s;color:var(--accent)}
+.setdlg .sechd[aria-expanded="true"] svg{transform:rotate(180deg)}
+.setdlg .secbody{padding:4px 2px 14px}
+.setdlg .sec+.sec,.setdlg .sec{border-top:1px solid #e3e8f0;padding-top:0;margin:0}
+.setdlg .sec:first-of-type{border-top:0}
+#dataSet .fld label{color:#1b2233}
 </style>
 
 </head><body>
@@ -718,7 +741,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
     </div>
     <div class="sec" id="dataSet">
       <h2>การแสดงผลและข้อมูล</h2>
-      <div class="fld"><label for="uiTheme">ธีมสี</label><select id="uiTheme"><option value="auto">ตามเครื่อง (อัตโนมัติ)</option><option value="light">สว่าง</option><option value="dark">มืด</option></select></div>
+      <div class="fld"><label for="uiTheme">ธีมสี</label><select id="uiTheme"><option value="auto">ตามเครื่อง (อัตโนมัติ)</option><option value="light">สว่าง</option><option value="dark">มืด</option><optgroup label="โทนสบายตา (ตามเครื่องสว่าง/มืด)"><option value="milk">ฟ้าน้ำนม</option><option value="mint">มิ้นต์สบายตา</option><option value="peach">พีชอุ่น</option></optgroup></select></div>
       <label class="thchk"><input type="checkbox" id="uiBig"><span>ตัวอักษรและปุ่มใหญ่ขึ้น (อ่านง่ายสำหรับผู้ใหญ่)</span></label>
       <div class="lab" style="margin:12px 0 4px">สำรองข้อมูล</div>
       <p class="sub" style="margin:0">เก็บฉบับร่าง รายชื่อผู้รับ แม่แบบ ลายเซ็น และการตั้งค่าเป็นไฟล์ ใช้ย้ายเครื่องหรือกันข้อมูลหาย (ไม่รวมรหัสผ่าน AMSS และรหัสลับทะเบียน)</p>
@@ -4575,9 +4598,9 @@ $("tnName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.prevent
 /* ---------- ธีม / ตัวอักษรใหญ่ ---------- */
 var UIK="ltr.ui.v1";
 function uiGet(){try{return JSON.parse(localStorage.getItem(UIK)||"{}")||{};}catch(_){return {};}}
-function uiApply(u){var r=document.documentElement;if(u.theme==="light"||u.theme==="dark")r.setAttribute("data-theme",u.theme);else r.removeAttribute("data-theme");if(u.big)r.setAttribute("data-big","1");else r.removeAttribute("data-big");}
+function uiApply(u){var r=document.documentElement;if(u.theme==="light"||u.theme==="dark")r.setAttribute("data-theme",u.theme);else r.removeAttribute("data-theme");if(/^(milk|mint|peach)$/.test(u.theme||""))r.setAttribute("data-tone",u.theme);else r.removeAttribute("data-tone");if(u.big)r.setAttribute("data-big","1");else r.removeAttribute("data-big");}
 function uiSet(k,v){var u=uiGet();u[k]=v;try{localStorage.setItem(UIK,JSON.stringify(u));}catch(_){}uiApply(u);try{layout();}catch(_){}}
-$("uiTheme").addEventListener("change",function(){uiSet("theme",this.value);});
+$("uiTheme").addEventListener("change",function(){uiSet("theme",this.value);setSums();});
 $("uiBig").addEventListener("change",function(){uiSet("big",this.checked);});
 uiApply(uiGet());
 
@@ -4641,7 +4664,20 @@ setTimeout(function(){
   var fresh=false;try{fresh=!localStorage.getItem(KEY)&&!localStorage.getItem("ltr.setup.v1");}catch(_){}
   if((fresh&&!navigator.webdriver)||/[?&]firstrun/.test(location.search))fOpen();
 },500);
-function setOpen(){var u=uiGet();$("uiTheme").value=u.theme==="light"||u.theme==="dark"?u.theme:"auto";$("uiBig").checked=!!u.big;bkLastShow();var c=regCfg();$("regUrl").value=c.url;$("regTok").value=c.token;$("regManual").open=!!(c.url||c.token)&&false;regShareUi();$("setmod").hidden=false;}
+var SECS=[];
+function setSums(){try{var v=function(i){var e=$(i);return e?String(e.value||"").trim():"";},c=regCfg(),th=$("uiTheme"),t=th.options[th.selectedIndex];
+  var a=[v("org")||v("addr").split("\n")[0]||"ยังไม่ตั้ง",(v("signer")?v("signer"):"ยังไม่ตั้ง"),$("thaiNum").checked?"เลขไทย":"เลขอารบิก",(v("amssU")&&v("amssP"))?"ตั้งแล้ว ✓":"ยังไม่ตั้ง",(t?t.text:"")+($("uiBig").checked?" · ตัวใหญ่":""),(c.url&&c.token)?"ต่อแล้ว ✓":"ยังไม่เชื่อมต่อ"];
+  SECS.forEach(function(sec,i){var s=sec.querySelector(".shs");if(s&&a[i]!=null)s.textContent=a[i];});}catch(_){}}
+function setSecOpen(i){SECS.forEach(function(sec,k){var on=k===i;sec.querySelector(".secbody").hidden=!on;sec.querySelector(".sechd").setAttribute("aria-expanded",on?"true":"false");});}
+(function(){SECS=[].slice.call(document.querySelectorAll("#setmod .setdlg > .sec"));
+  SECS.forEach(function(sec,i){var h=sec.querySelector("h2");if(!h)return;var body=document.createElement("div");body.className="secbody";body.hidden=true;
+    while(h.nextSibling)body.appendChild(h.nextSibling);sec.appendChild(body);
+    var b=document.createElement("button");b.type="button";b.className="sechd";b.setAttribute("aria-expanded","false");
+    b.innerHTML='<span class="sht"></span><span class="shs"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    b.querySelector(".sht").textContent=h.textContent;sec.replaceChild(b,h);
+    b.addEventListener("click",function(){setSecOpen(b.getAttribute("aria-expanded")==="true"?-1:i);});});
+  var sm=$("setmod");["input","change","click"].forEach(function(ev){sm.addEventListener(ev,function(){setTimeout(setSums,50);});});})();
+function setOpen(){setSecOpen(-1);var u=uiGet();$("uiTheme").value=/^(light|dark|milk|mint|peach)$/.test(u.theme||"")?u.theme:"auto";setSums();$("uiBig").checked=!!u.big;bkLastShow();var c=regCfg();$("regUrl").value=c.url;$("regTok").value=c.token;$("regManual").open=!!(c.url||c.token)&&false;regShareUi();$("setmod").hidden=false;}
 $("btn-settings").addEventListener("click",setOpen);
 $("setClose").addEventListener("click",function(){$("setmod").hidden=true;});
 $("setmod").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
@@ -5072,7 +5108,7 @@ function withPre(kind,go){
   if(!is.length){go();return;}
   var sigIs=is.some(function(x){return /ลายเซ็น|ผู้ลงนาม/.test(x);});
   askYes("ตรวจก่อน"+(kind==="amss"?"ส่ง":"ลงทะเบียน")+": พบ "+is.length+" เรื่อง","• "+is.join("\n• ")+"\n\nต้องการดำเนินการต่อหรือไม่?",kind==="amss"?"ส่งต่อไป":"ลงทะเบียนต่อไป",false,sigIs?"ไปตั้งลายเซ็น (ครั้งเดียว)":"กลับไปแก้").then(function(ok){if(ok){go();return;}
-    if(sigIs){setOpen();setTimeout(function(){var h=$("signer");if(h&&h.scrollIntoView)h.scrollIntoView({block:"start"});},60);}});
+    if(sigIs){setOpen();setSecOpen(1);setTimeout(function(){var h=$("signer");if(h&&h.scrollIntoView)h.scrollIntoView({block:"start"});},60);}});
 }
 
 /* ---------- สถานะออฟไลน์ / รายการรอส่งเข้าทะเบียน ---------- */
@@ -5096,7 +5132,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=253;
+var APPV=254;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
