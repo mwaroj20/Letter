@@ -4799,11 +4799,16 @@ function colSync(){
       var r=await regCall({op:"colList"}),remote=r.rows||[],dels=colDels(),i;
       for(i=0;i<dels.length;i++){if(remote.some(function(z){return z.id===dels[i];}))await regCall({op:"colDel",id:dels[i]});}
       remote=remote.filter(function(z){return dels.indexOf(z.id)<0;});
-      var map={},rmap={};colLoad().forEach(function(c){if(dels.indexOf(c.id)<0)map[c.id]=c;});
-      remote.forEach(function(z){rmap[z.id]=z;var l=map[z.id];if(!l||(z.t||0)>(l.t||0))map[z.id]={id:z.id,name:z.name,t:z.t||0,d:z.d||{}};});
+      var map={},rmap={},SK="ltr.colSeen.v1",seen=null;
+      try{var sv=localStorage.getItem(SK);if(sv)seen=JSON.parse(sv);}catch(_){}
+      remote.forEach(function(z){rmap[z.id]=z;});
+      /* รายการที่เคยอยู่บนทะเบียนแล้วหายไป = ถูกลบจากเครื่องอื่น → ลบในเครื่องนี้ด้วย ไม่ส่งกลับขึ้นไปซ้ำ */
+      colLoad().forEach(function(c){if(dels.indexOf(c.id)>=0)return;if(seen&&seen.indexOf(c.id)>=0&&!rmap[c.id])return;map[c.id]=c;});
+      remote.forEach(function(z){var l=map[z.id];if(!l||(z.t||0)>(l.t||0))map[z.id]={id:z.id,name:z.name,t:z.t||0,d:z.d||{}};});
       var ids=Object.keys(map);
       for(i=0;i<ids.length;i++){var c=map[ids[i]],rz=rmap[c.id];if(!rz||(c.t||0)>(rz.t||0))await regCall({op:"colSet",rec:c});}
       colDelSet([]);
+      try{localStorage.setItem(SK,JSON.stringify(ids));}catch(_){}
       var out=ids.map(function(k){return map[k];}).sort(function(a,b){return (b.t||0)-(a.t||0);});
       colStore(out);colState="ok";return true;
     }catch(e){colState="err";return false;}
@@ -5170,7 +5175,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=259;
+var APPV=260;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
