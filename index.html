@@ -26,7 +26,7 @@ if(missing.length&&!did){
 })();</script>
 
 <style>html,body{margin:0}[hidden]{display:none!important}</style>
-<script>try{var __u=JSON.parse(localStorage.getItem("ltr.ui.v1")||"{}");if(__u.theme==="light"||__u.theme==="dark")document.documentElement.setAttribute("data-theme",__u.theme);if(/^(milk|mint|peach|lilac|rose)$/.test(__u.theme||""))document.documentElement.setAttribute("data-tone",__u.theme);if(__u.big)document.documentElement.setAttribute("data-big","1");}catch(e){}</script>
+<script>try{var __u=JSON.parse(localStorage.getItem("ltr.ui.v1")||"{}");if(__u.theme==="light"||__u.theme==="dark")document.documentElement.setAttribute("data-theme",__u.theme);if(/^(milk|mint|peach|lilac|rose|cream|stone)$/.test(__u.theme||""))document.documentElement.setAttribute("data-tone",__u.theme);if(__u.big)document.documentElement.setAttribute("data-big","1");}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c3f9c">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -479,6 +479,14 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 
 .zbar{flex-wrap:wrap;row-gap:6px}
 @media screen and (min-width:921px) and (pointer:coarse){.stagecol{overflow-x:auto!important}.stagecol .pvhead{left:0}}
+
+:root[data-tone="cream"]{--bg:#f6f0d9;--field:#fdfaec;--line:#e3d9ae;--accent:#8a6a0a;--accent-soft:#f3e9b8}
+:root[data-tone="stone"]{--bg:#e9e7e3;--field:#f6f5f2;--line:#d2cec7;--accent:#5a5248;--accent-soft:#dedad3}
+@media (prefers-color-scheme: dark){
+:root[data-tone="cream"]{--bg:#1b1809;--surface:#262211;--field:#1c190b;--line:#433c1a;--accent:#e6cf6e;--accent-fg:#231b02;--accent-soft:#383116;color-scheme:dark}
+:root[data-tone="stone"]{--bg:#161513;--surface:#211f1c;--field:#181714;--line:#3a3732;--accent:#cbc3b6;--accent-fg:#1c1a17;--accent-soft:#2e2b27;color-scheme:dark}}
+:root[data-tone="cream"] .dlgmod{--accent:#8a6a0a;--accent-soft:#f3e9b8}
+:root[data-tone="stone"] .dlgmod{--accent:#5a5248;--accent-soft:#dedad3}
 </style>
 
 </head><body>
@@ -756,10 +764,12 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
       <div class="fld"><label for="pdfMB">ขนาดไฟล์ PDF สูงสุดที่ส่งโดยไม่บีบอัด (MB)</label><input id="pdfMB" type="number" min="1" max="50" step="1" inputmode="numeric"><p class="sub" style="margin:4px 0 0">ปกติ 5 MB ถ้า AMSS ปฏิเสธไฟล์ใหญ่ ให้ลดตัวเลขลง (เช่น 2) ไฟล์ที่ใหญ่กว่านี้จะถูกย่อให้เล็กลงก่อนส่ง</p></div>
     </div>
     <div class="sec" id="dataSet">
-      <h2>การแสดงผลและข้อมูล</h2>
-      <div class="fld"><label for="uiTheme">ธีมสี</label><select id="uiTheme"><option value="auto">ตามเครื่อง (อัตโนมัติ)</option><option value="light">สว่าง</option><option value="dark">มืด</option><optgroup label="โทนสบายตา (ตามเครื่องสว่าง/มืด)"><option value="milk">ฟ้าน้ำนม</option><option value="mint">มิ้นต์สบายตา</option><option value="peach">พีชอุ่น</option><option value="lilac">ลาเวนเดอร์</option><option value="rose">ชมพูอ่อน</option></optgroup></select></div>
+      <h2>การแสดงผล</h2>
+      <div class="fld"><label for="uiTheme">ธีมสี</label><select id="uiTheme"><option value="auto">ตามเครื่อง (อัตโนมัติ)</option><option value="light">สว่าง</option><option value="dark">มืด</option><optgroup label="โทนสบายตา (ตามเครื่องสว่าง/มืด)"><option value="milk">ฟ้าน้ำนม</option><option value="mint">มิ้นต์สบายตา</option><option value="peach">พีชอุ่น</option><option value="lilac">ลาเวนเดอร์</option><option value="rose">ชมพูอ่อน</option><option value="cream">เหลืองครีม</option><option value="stone">เทาหินอุ่น</option></optgroup></select></div>
       <label class="thchk"><input type="checkbox" id="uiBig"><span>ตัวอักษรและปุ่มใหญ่ขึ้น (อ่านง่ายสำหรับผู้ใหญ่)</span></label>
-      <div class="lab" style="margin:12px 0 4px">สำรองข้อมูล</div>
+    </div>
+    <div class="sec" id="bkSet">
+      <h2>สำรองและนำเข้าข้อมูล</h2>
       <p class="sub" style="margin:0">เก็บฉบับร่าง รายชื่อผู้รับ แม่แบบ ลายเซ็น และการตั้งค่าเป็นไฟล์ ใช้ย้ายเครื่องหรือกันข้อมูลหาย (ไม่รวมรหัสผ่าน AMSS และรหัสลับทะเบียน)</p>
       <div class="bkrow"><button type="button" id="bkExport">สำรองข้อมูลเป็นไฟล์</button><button type="button" id="bkImport">นำเข้าข้อมูลจากไฟล์</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
       <p class="sub" id="bkLast" style="margin:0"></p>
@@ -4617,7 +4627,7 @@ $("tnName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.prevent
 /* ---------- ธีม / ตัวอักษรใหญ่ ---------- */
 var UIK="ltr.ui.v1";
 function uiGet(){try{return JSON.parse(localStorage.getItem(UIK)||"{}")||{};}catch(_){return {};}}
-function uiApply(u){var r=document.documentElement;if(u.theme==="light"||u.theme==="dark")r.setAttribute("data-theme",u.theme);else r.removeAttribute("data-theme");if(/^(milk|mint|peach|lilac|rose)$/.test(u.theme||""))r.setAttribute("data-tone",u.theme);else r.removeAttribute("data-tone");if(u.big)r.setAttribute("data-big","1");else r.removeAttribute("data-big");if(u.pdark)r.setAttribute("data-pdark","1");else r.removeAttribute("data-pdark");}
+function uiApply(u){var r=document.documentElement;if(u.theme==="light"||u.theme==="dark")r.setAttribute("data-theme",u.theme);else r.removeAttribute("data-theme");if(/^(milk|mint|peach|lilac|rose|cream|stone)$/.test(u.theme||""))r.setAttribute("data-tone",u.theme);else r.removeAttribute("data-tone");if(u.big)r.setAttribute("data-big","1");else r.removeAttribute("data-big");if(u.pdark)r.setAttribute("data-pdark","1");else r.removeAttribute("data-pdark");}
 function uiSet(k,v){var u=uiGet();u[k]=v;try{localStorage.setItem(UIK,JSON.stringify(u));}catch(_){}uiApply(u);try{layout();}catch(_){}}
 $("uiTheme").addEventListener("change",function(){uiSet("theme",this.value);setSums();});
 $("uiBig").addEventListener("change",function(){uiSet("big",this.checked);setSums();});
@@ -4694,7 +4704,7 @@ setTimeout(function(){
 },500);
 var SECS=[];
 function setSums(){try{var v=function(i){var e=$(i);return e?String(e.value||"").trim():"";},c=regCfg(),th=$("uiTheme"),t=th.options[th.selectedIndex];
-  var a=[v("org")||v("addr").split("\n")[0]||"ยังไม่ตั้ง",(v("signer")?v("signer"):"ยังไม่ตั้ง"),$("thaiNum").checked?"เลขไทย":"เลขอารบิก",(v("amssU")&&v("amssP"))?"ตั้งแล้ว ✓":"ยังไม่ตั้ง",(t?t.text:"")+($("uiBig").checked?" · ตัวใหญ่":""),(c.url&&c.token)?"ต่อแล้ว ✓":"ยังไม่เชื่อมต่อ"];
+  var a=[v("org")||v("addr").split("\n")[0]||"ยังไม่ตั้ง",(v("signer")?v("signer"):"ยังไม่ตั้ง"),$("thaiNum").checked?"เลขไทย":"เลขอารบิก",(v("amssU")&&v("amssP"))?"ตั้งแล้ว ✓":"ยังไม่ตั้ง",(t?t.text:"")+($("uiBig").checked?" · ตัวใหญ่":""),(function(){var x=$("bkLast")?$("bkLast").textContent.trim():"";return !x||x.indexOf("ยังไม่เคย")>=0?"ยังไม่เคยสำรอง":x.replace(/^สำรองล่าสุด:?\s*/,"ล่าสุด ");})(),(c.url&&c.token)?"ต่อแล้ว ✓":"ยังไม่เชื่อมต่อ"];
   SECS.forEach(function(sec,i){var s=sec.querySelector(".shs");if(s&&a[i]!=null)s.textContent=a[i];});}catch(_){}}
 function setSecOpen(i){SECS.forEach(function(sec,k){var on=k===i;sec.querySelector(".secbody").hidden=!on;sec.querySelector(".sechd").setAttribute("aria-expanded",on?"true":"false");});}
 (function(){SECS=[].slice.call(document.querySelectorAll("#setmod .setdlg > .sec"));
@@ -4705,7 +4715,7 @@ function setSecOpen(i){SECS.forEach(function(sec,k){var on=k===i;sec.querySelect
     b.querySelector(".sht").textContent=h.textContent;sec.replaceChild(b,h);
     b.addEventListener("click",function(){setSecOpen(b.getAttribute("aria-expanded")==="true"?-1:i);});});
   var sm=$("setmod");["input","change","click"].forEach(function(ev){sm.addEventListener(ev,function(){setTimeout(setSums,50);});});})();
-function setOpen(){setSecOpen(-1);var u=uiGet();$("uiTheme").value=/^(light|dark|milk|mint|peach|lilac|rose)$/.test(u.theme||"")?u.theme:"auto";setSums();$("uiBig").checked=!!u.big;$("pDark").checked=!!u.pdark;$("pdfMB").value=Math.round(pdfMax()/1048576*10)/10;bkLastShow();var c=regCfg();$("regUrl").value=c.url;$("regTok").value=c.token;$("regManual").open=!!(c.url||c.token)&&false;regShareUi();$("setmod").hidden=false;}
+function setOpen(){setSecOpen(-1);var u=uiGet();$("uiTheme").value=/^(light|dark|milk|mint|peach|lilac|rose|cream|stone)$/.test(u.theme||"")?u.theme:"auto";setSums();$("uiBig").checked=!!u.big;$("pDark").checked=!!u.pdark;$("pdfMB").value=Math.round(pdfMax()/1048576*10)/10;bkLastShow();setSums();var c=regCfg();$("regUrl").value=c.url;$("regTok").value=c.token;$("regManual").open=!!(c.url||c.token)&&false;regShareUi();$("setmod").hidden=false;}
 $("btn-settings").addEventListener("click",setOpen);
 $("setClose").addEventListener("click",function(){$("setmod").hidden=true;});
 $("setmod").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
@@ -5160,7 +5170,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=257;
+var APPV=259;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
