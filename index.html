@@ -488,18 +488,33 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 :root[data-tone="cream"] .dlgmod{--accent:#8a6a0a;--accent-soft:#f3e9b8}
 :root[data-tone="stone"] .dlgmod{--accent:#5a5248;--accent-soft:#dedad3}
 
-#btn-guide3{display:none}
+#btn-guide3,#btn-set3{display:none}
 @media (pointer:coarse) and (hover:none){
- .bar .brand,.bar .hdrguide{display:none!important}
- #btn-guide3{display:flex}
- .bar{padding-block:5px 6px!important;margin-bottom:8px!important;gap:0!important}
- .bar .actions{flex:1 1 100%;order:1;gap:6px;width:100%}
+ .bar .actions{gap:6px}
  .arow{gap:6px}
  .actions button{min-height:36px!important;padding:3px 10px;font-size:14px;border-radius:10px;gap:5px}
  .actions button svg{width:16px;height:16px}
  .actions .ddm button{min-height:44px!important;font-size:15px;padding:9px 14px}
 }
 @media (pointer:coarse) and (hover:none) and (max-width:390px){.actions button{padding:3px 7px;font-size:13px}}
+
+@media (pointer:coarse) and (hover:none) and (max-width:600px){
+ .bar .brand,.bar .hdrguide{display:none!important}
+ #btn-guide3,#btn-set3{display:flex}
+ #btn-settings{display:none!important}
+ .bar{padding-block:5px 6px!important;margin-bottom:8px!important;gap:0!important}
+ .bar .actions{flex:1 1 100%;order:1;width:100%;flex-direction:row!important;flex-wrap:nowrap!important;gap:5px;justify-content:space-between}
+ .arow{display:contents!important}
+ .actions button{min-height:34px!important;padding:3px 7px;font-size:13px;gap:4px;flex:none}
+ .actions .dd{flex:none}
+ #btn-new{order:0}#btn-reg{order:1}#btn-regview{order:2}#btn-print{order:3}#btn-send2{order:4}.actions .dd{order:5}
+ #btn-new,#btn-regview,#btn-more{font-size:0!important;padding:3px 9px!important;gap:0}
+ #btn-regview #regcount{font-size:11px;margin-left:3px}
+ #btn-reg svg,#btn-print svg{display:none}
+ @media (max-width:375px){.bar .actions{gap:3px}.actions button{font-size:12px}#btn-reg,#btn-print,#btn-send2{padding:3px 6px!important}#btn-new,#btn-regview,#btn-more{padding:3px 7px!important}}
+ #btn-reg,#btn-print,#btn-send2{padding:3px 8px!important}
+ #btn-more::after{content:"▾";font-size:12px;margin-left:3px}
+}
 
 /* บันทึกข้อความ */
 .seg2{display:flex;gap:6px;background:var(--accent-soft);padding:4px;border-radius:12px}
@@ -531,7 +546,7 @@ html[data-doc="memo"] #btn-print{order:1}html[data-doc="memo"] #btn-new{order:0}
   </div>
   <div class="actions">
     <div class="arow">
-      <button id="btn-new" class="primary" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>เริ่มฉบับใหม่</button>
+      <button id="btn-new" class="primary" type="button" title="เริ่มฉบับใหม่" aria-label="เริ่มฉบับใหม่"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>เริ่มฉบับใหม่</button>
       <button id="btn-reg" class="accentline" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>ลงทะเบียน</button>
       <button id="btn-regview" type="button" title="ทะเบียนหนังสือส่ง"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>ดูทะเบียน <span id="regcount"></span></button>
     </div>
@@ -539,7 +554,7 @@ html[data-doc="memo"] #btn-print{order:1}html[data-doc="memo"] #btn-new{order:0}
       <button id="btn-print" class="primary" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>พิมพ์</button>
       <button id="btn-send2" type="button"><span>ส่ง AMSS+</span></button>
       <button id="btn-settings" class="gearbtn" type="button" title="ตั้งค่า (หน่วยงาน)" aria-label="ตั้งค่า (หน่วยงาน)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ตั้งค่า</span></button>
-      <div class="dd"><button id="btn-more" type="button" aria-haspopup="true" aria-expanded="false" data-dd="moremenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>เพิ่มเติม ▾</button>
+      <div class="dd"><button id="btn-more" type="button" title="เพิ่มเติม" aria-label="เพิ่มเติม" aria-haspopup="true" aria-expanded="false" data-dd="moremenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>เพิ่มเติม ▾</button>
         <div class="ddm" id="moremenu" hidden>
           <button id="btn-col" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>คอลเล็กชั่น <span id="colcount"></span></button>
           <button type="button" id="btn-drafts"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15.500l5-5 1.500 1.500-5 5-2 .5z"/></svg>ฉบับร่าง <span id="drcount"></span></button>
@@ -550,6 +565,7 @@ html[data-doc="memo"] #btn-print{order:1}html[data-doc="memo"] #btn-new{order:0}
           <div class="ddline" role="separator"></div>
           <button type="button" id="btn-attclear"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></svg><span class="gtx">เอาเอกสารแนบออกทั้งหมด</span></button>
           <div class="ddline" role="separator"></div>
+          <button type="button" id="btn-set3"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ตั้งค่า</span></button>
           <button type="button" id="btn-guide3"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01"/></svg><span class="gtx">คู่มือการใช้งาน</span></button>
           <button type="button" id="btn-ver"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span class="gtx">ตรวจหาอัปเดต</span></button>
         </div></div>
@@ -4806,7 +4822,7 @@ function setSecOpen(i){SECS.forEach(function(sec,k){var on=k===i;sec.querySelect
     b.addEventListener("click",function(){setSecOpen(b.getAttribute("aria-expanded")==="true"?-1:i);});});
   var sm=$("setmod");["input","change","click"].forEach(function(ev){sm.addEventListener(ev,function(){setTimeout(setSums,50);});});})();
 function setOpen(){setSecOpen(-1);var u=uiGet();$("uiTheme").value=/^(light|dark|milk|mint|peach|lilac|rose|cream|stone)$/.test(u.theme||"")?u.theme:"auto";setSums();$("uiBig").checked=!!u.big;$("pDark").checked=!!u.pdark;$("pdfMB").value=Math.round(pdfMax()/1048576*10)/10;bkLastShow();setSums();var c=regCfg();$("regUrl").value=c.url;$("regTok").value=c.token;$("regManual").open=!!(c.url||c.token)&&false;regShareUi();$("setmod").hidden=false;}
-$("btn-settings").addEventListener("click",setOpen);
+$("btn-settings").addEventListener("click",setOpen);$("btn-set3").addEventListener("click",function(){$("btn-settings").click()});
 $("setClose").addEventListener("click",function(){$("setmod").hidden=true;});
 $("setmod").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("setmod").hidden)$("setmod").hidden=true;});
@@ -5265,7 +5281,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=264;
+var APPV=265;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
