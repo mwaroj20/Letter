@@ -515,7 +515,10 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
  #btn-new::after{content:"ฉบับใหม่";font-size:11px}
  #btn-regview::after{content:"ทะเบียน";font-size:11px}
  #btn-more::after{content:"เพิ่มเติม";font-size:11px;margin:0}
- #btn-regview #regcount{display:none}
+ #btn-regview{position:relative}
+ #btn-regview #regcount{position:absolute;top:-5px;right:-3px;z-index:2;font-size:0;line-height:0}
+ #btn-regview #regcount::after{content:attr(data-n);font-size:10px;line-height:1;font-weight:700;color:#fff;background:#c26528;border-radius:99px;padding:2px 5px;display:block;min-width:16px;text-align:center}
+ #btn-regview #regcount[data-n=""]::after{display:none}
  #btn-send2 svg{display:block}
 }
 @media (pointer:coarse) and (hover:none) and (max-width:340px){.actions button,#btn-new::after,#btn-regview::after,#btn-more::after{font-size:10px!important}.actions .ddm button{font-size:15px!important}}
@@ -4496,8 +4499,8 @@ $("exp-copy").addEventListener("click",async function(){
   }catch(e){hideToast();toast("คัดลอกรูปไม่สำเร็จ ใช้ “รูปภาพ (JPG)” แทนได้");}});
 $("btn-saveimg").addEventListener("click",async function(){try{toast("กำลังเตรียมรูปภาพ…");var f=await makeFile("img");downloadFile(f);toast("บันทึกรูปภาพแล้ว");}catch(e){toast("ไม่สำเร็จ: "+e.message);}});
 function thNum(n){return String(n).replace(/\d/g,function(d){return "๐๑๒๓๔๕๖๗๘๙".charAt(+d);});}
-function regCountUpd(){var el=$("regcount");if(!el)return;if(!regRows.length){el.textContent=regQGet().length?"(รอส่ง "+regQGet().length+")":"";return;}
-  var y=new Date().getFullYear()+543,n=regRows.filter(function(r){return r.year===y;}).length;el.textContent="("+n+")"+(regQGet().length?" · รอส่ง "+regQGet().length:"");}
+function regCountUpd(){var el=$("regcount");if(!el)return;if(!regRows.length){el.textContent=regQGet().length?"(รอส่ง "+regQGet().length+")":"";el.setAttribute("data-n",regQGet().length?String(regQGet().length):"");return;}
+  var y=new Date().getFullYear()+543,n=regRows.filter(function(r){return r.year===y;}).length;el.textContent="("+n+")"+(regQGet().length?" · รอส่ง "+regQGet().length:"");el.setAttribute("data-n",String(n));}
 if(regCfg().url&&regCfg().token){if(!regRows.length)regRows=regCacheGet();regCall({op:"list"}).then(function(j){regRows=j.rows||[];regCacheSet(regRows);regLoaded=true;regCountUpd();noRecalc();}).catch(function(){});}
 /* เตือนถ้า Apps Script ของทะเบียนยังเป็นรุ่นเก่า (เลขทะเบียนจะไม่ตรงกับเลขที่หนังสือ) */
 if(regCfg().url&&regCfg().token){setTimeout(function(){var k="ltr.gsw";try{if(sessionStorage.getItem(k))return;}catch(_){}
@@ -5285,7 +5288,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=266;
+var APPV=268;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
@@ -5300,11 +5303,21 @@ function doUpdate(){
   (async function(){
     try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}catch(e){}
     try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister();}));}catch(e){}
+    try{await Promise.all(["./","index.html","lib.js","fonts.js","manifest.webmanifest"].map(function(u){return fetch(u+(u==="./"?"":"?_="+Date.now()),{cache:"reload"}).catch(function(){});}));}catch(e){}
+    try{var ks2=await caches.keys();await Promise.all(ks2.map(function(k){return caches.delete(k);}));}catch(e){}
     location.reload();
   })();
 }
+async function dropSwCache(){
+  try{var ks=await caches.keys();for(var i=0;i<ks.length;i++){var c=await caches.open(ks[i]),rq=await c.keys();for(var j=0;j<rq.length;j++){if(/\/sw\.js(\?|$)/.test(rq[j].url))await c.delete(rq[j]);}}}catch(e){}
+}
 async function latest(){
-  var r=await fetch("sw.js?_="+Date.now(),{cache:"no-store"}),t=await r.text(),m=t.match(/Letter-v(\d+)/);
+  await dropSwCache();
+  try{var rg=await navigator.serviceWorker.getRegistration();if(rg)rg.update().catch(function(){});}catch(e){}
+  var r=await fetch("sw.js?_="+Date.now()+"&r="+Math.random().toString(36).slice(2),{cache:"no-store"});
+  if(!r.ok)throw new Error("http "+r.status);
+  var t=await r.text(),m=t.match(/Letter-v(\d+)/);
+  dropSwCache();
   return m?+m[1]:0;
 }
 var lastChk=0;
@@ -5313,12 +5326,12 @@ async function check(manual){
   try{
     var v=await latest();
     if(v>APPV)say("มีเวอร์ชันใหม่ v"+v+" (ตอนนี้ v"+APPV+")","อัปเดตเลย",doUpdate,true);
-    else if(manual)say("เป็นเวอร์ชันล่าสุดแล้ว (v"+APPV+")");
+    else if(manual)say("เป็นเวอร์ชันล่าสุดแล้ว (v"+APPV+") — ถ้าเพิ่งอัปโหลดไฟล์ขึ้น GitHub รอ 1-2 นาทีแล้วกดตรวจใหม่");
   }catch(e){if(manual)say("ตรวจไม่ได้ (ไม่มีอินเทอร์เน็ต?) ตอนนี้ใช้ v"+APPV);}
 }
 try{var o=localStorage.getItem("appVer");localStorage.setItem("appVer",String(APPV));if(o&&+o<APPV)setTimeout(function(){say("อัปเดตเป็นเวอร์ชัน v"+APPV+" เรียบร้อยแล้ว");},800);}catch(e){}
 window.addEventListener("load",function(){
-  var b=document.getElementById("btn-ver");if(b){b.querySelector(".gtx").textContent="เวอร์ชัน v"+APPV+" · ตรวจหาอัปเดต";b.addEventListener("click",function(){check(true);});}
+  var b=document.getElementById("btn-ver");if(b){b.querySelector(".gtx").textContent="เวอร์ชัน v"+APPV+" · ตรวจหาอัปเดต";b.addEventListener("click",function(){say("กำลังตรวจหาอัปเดต…",null,null,true);check(true);});}
   setTimeout(function(){check(false);},2500);
 });
 document.addEventListener("visibilitychange",function(){if(!document.hidden)check(false);});

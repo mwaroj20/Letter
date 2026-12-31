@@ -1,4 +1,4 @@
-const V = "Letter-v266"; /* เปลี่ยนเลขเวอร์ชันเมื่อแก้ไฟล์ เพื่อให้เครื่องที่ติดตั้งไว้อัปเดต */
+const V = "Letter-v268"; /* เปลี่ยนเลขเวอร์ชันเมื่อแก้ไฟล์ เพื่อให้เครื่องที่ติดตั้งไว้อัปเดต */
 const CORE = ["./", "./index.html", "./fonts.js", "./fonts.js", "./lib.js", "./manifest.webmanifest", "./icon-192.png", "./icon-180.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -10,6 +10,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
+  if (/\/sw\.js(\?|$)/.test(new URL(r.url).pathname + new URL(r.url).search)) return; /* ตัวตรวจอัปเดต: ไปเน็ตตรงๆ ไม่ผ่านแคช */
   e.respondWith((async () => {
     const hit = await caches.match(r, { ignoreSearch: true });
     const net = fetch(r).then(res => {
