@@ -516,6 +516,10 @@ html[data-doc="memo"] .grid2.no2>.fld:first-child,html[data-doc="memo"] #noHint,
 .paper .mm-l>span{min-width:0;flex:1}
 .paper .mm-h{display:flex;gap:.4em;flex:1;min-width:0}.paper .mm-h>span{min-width:0}
 .paper .mm-l+.body{margin-top:8pt}
+html[data-doc="memo"] #btn-regview{display:none!important}
+html[data-doc="memo"] .actions{flex-direction:row;flex-wrap:wrap}
+html[data-doc="memo"] .arow{display:contents}
+html[data-doc="memo"] #btn-print{order:1}html[data-doc="memo"] #btn-new{order:0}html[data-doc="memo"] #btn-settings{order:2}html[data-doc="memo"] .dd{order:3}
 </style>
 
 </head><body>
@@ -5261,7 +5265,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=263;
+var APPV=264;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
