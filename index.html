@@ -510,25 +510,29 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
  #btn-guide3,#btn-set3{display:flex}
  #btn-settings{display:none!important}
  .bar{padding-block:5px 6px!important;margin-bottom:8px!important;gap:0!important}
- .bar .actions{flex:1 1 100%;order:1;width:100%;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px}
+ .bar .actions{flex:1 1 100%;order:1;width:100%;display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
  .arow{display:contents!important}
- .actions>.arow>button,.actions .dd{flex:1 1 auto!important;min-width:0}
+ .actions>.arow>button,.actions .dd{flex:1 1 0!important;min-width:0}
  .actions .dd>button{width:100%}
- .actions button{min-height:48px!important;padding:4px 3px!important;font-size:11px;line-height:1.15;gap:2px;flex-direction:column;justify-content:center;align-items:center;border-radius:10px;white-space:nowrap}
+ .actions button{min-height:48px!important;padding:4px 1px!important;font-size:10.5px;letter-spacing:-.15px;line-height:1.15;gap:2px;flex-direction:column;justify-content:center;align-items:center;border-radius:10px;white-space:nowrap}
  .actions button svg{display:block;width:19px;height:19px}
  .actions .ddm button{flex-direction:row;min-height:44px!important;font-size:15px;padding:9px 14px!important;gap:10px;justify-content:flex-start;white-space:normal}
  #btn-new{order:0}#btn-reg{order:1}#btn-regview{order:2}#btn-print{order:3}#btn-send2{order:4}.actions .dd{order:5}
  #btn-new,#btn-regview,#btn-more{font-size:0!important}
- #btn-new::after{content:"ฉบับใหม่";font-size:11px}
- #btn-regview::after{content:"ทะเบียน";font-size:11px}
- #btn-more::after{content:"เพิ่มเติม";font-size:11px;margin:0}
+ #btn-new::after{content:"ฉบับใหม่";font-size:10.5px}
+ #btn-regview::after{content:"ทะเบียน";font-size:10.5px}
+ #btn-more::after{content:"เพิ่มเติม";font-size:10.5px;margin:0}
  #btn-regview{position:relative}
  #btn-regview #regcount{position:absolute;top:-5px;right:-3px;z-index:2;font-size:0;line-height:0}
  #btn-regview #regcount::after{content:attr(data-n);font-size:10px;line-height:1;font-weight:700;color:#fff;background:#c26528;border-radius:99px;padding:2px 5px;display:block;min-width:16px;text-align:center}
  #btn-regview #regcount[data-n=""]::after{display:none}
  #btn-send2 svg{display:block}
+ #btn-send2 span{font-size:0!important}
+ #btn-send2 span::after{content:"AMSS+";font-size:10.5px}
+ #btn-reg{border-width:1.5px}
 }
-@media (pointer:coarse) and (hover:none) and (max-width:340px){.actions button,#btn-new::after,#btn-regview::after,#btn-more::after{font-size:10px!important}.actions .ddm button{font-size:15px!important}}
+@media (pointer:coarse) and (hover:none) and (max-width:340px){.actions button,#btn-new::after,#btn-regview::after,#btn-more::after{font-size:9.5px!important}#btn-send2 span::after,#btn-regview::after,#btn-new::after,#btn-more::after{font-size:9.5px!important}.actions .ddm button{font-size:15px!important}}
+@media (pointer:coarse) and (hover:none) and (min-width:341px) and (max-width:380px){.actions button{font-size:9.8px!important}#btn-send2 span::after,#btn-regview::after,#btn-new::after,#btn-more::after{font-size:9.8px!important}}
 
 /* บันทึกข้อความ */
 .seg2{display:flex;gap:6px;background:var(--accent-soft);padding:4px;border-radius:12px}
@@ -4015,10 +4019,15 @@ function toListGet(){
   [["to"],["toSel"]].forEach(function(k){if(S[k[0]]==="เทศบาลตำบลกุดชมภู")S[k[0]]="นายกเทศมนตรีตำบลกุดชมภู";if(S[k[0]]==="โรงพยาบาลส่งเสริมสุขภาพตำบลกุดชมภู")S[k[0]]="ผู้อำนวยการโรงพยาบาลส่งเสริมสุขภาพตำบลกุดชมภู";});
   l=l.filter(function(x,i){return x!==def[0]&&l.indexOf(x)===i;});l.unshift(def[0]);return l;
 }
+function sdName(){var p=String(S.pos||"").replace(/\s*\n\s*/g," ").trim();if(/^ผู้อำนวยการ/.test(p))return p;return "ผู้อำนวยการ"+String(S.org||"โรงเรียน").trim();}
+function memoTo(v){S.to=v;S.toSel=v;buildToSel();try{if(typeof csSyncAll==="function")csSyncAll();}catch(_){}}
+var toKey="";
+function toRefresh(){var k=(S.docType==="memo"?"m":"l")+"|"+sdName();if(k===toKey)return;toKey=k;buildToSel();try{if(typeof csSyncAll==="function")csSyncAll();}catch(_){}}
 function toListSave(l){try{localStorage.setItem(TOKEY,JSON.stringify(l));}catch(_){}}
 function buildToSel(){
   var sel=$("toSel"),l=toListGet();sel.innerHTML="";
   var o0=document.createElement("option");o0.value="";o0.textContent="เลือกผู้รับ…";sel.appendChild(o0);
+  if(S.docType==="memo"){var sd=sdName(),TEA="คณะครูและบุคลากร";l=[sd,DEFTO,TEA].concat(l.filter(function(x){return x!==sd&&x!==DEFTO&&x!==TEA;}));}
   l.forEach(function(x){var o=document.createElement("option");o.textContent=x;if(x.indexOf("สำนักงานเขตพื้นที่การศึกษาประถมศึกษา")>=0)o.label=x.replace("ผู้อำนวยการสำนักงานเขตพื้นที่การศึกษาประถมศึกษา","ผู้อำนวยการ สพป.").replace("สำนักงานเขตพื้นที่การศึกษาประถมศึกษา","สพป.");sel.appendChild(o);});
   var ot=document.createElement("option");ot.value="__other";ot.textContent="อื่น ๆ (พิมพ์เอง)";sel.appendChild(ot);
   syncTo();
@@ -4310,6 +4319,7 @@ $("regSaveAdv").addEventListener("click",function(){regRunTest(true);});
 
 /* แถบคำสั่งด้านบน */
 $("btn-new").addEventListener("click",function(){$("btn-reset").click();});
+$("btn-reset").addEventListener("click",function(){if(S.docType==="memo"){memoTo(sdName());save();schedule();}});
 function isReg(){
   if(parseInt(S.noNum,10)<1||S.regOK!==fullNo()+"|"+S.date)return false;
   /* ถ้าแถวในทะเบียนถูกลบไปแล้ว (ลบในแอป/ชีต/เครื่องอื่น) ให้ล้างสถานะ "ลงทะเบียนแล้ว" ที่ค้างอยู่ จะได้ลงทะเบียนใหม่ได้ ไม่ขึ้นเลขซ้ำ */
@@ -4504,11 +4514,11 @@ function goSend2b(sb,mode){
   document.addEventListener("click",closeAll);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll();});})();
 /* ชนิดเอกสาร: หนังสือภายนอก / บันทึกข้อความ */
-function docApply(){try{if(typeof tplMark==="function")tplMark();}catch(_){}var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
+function docApply(){try{if(typeof tplMark==="function")tplMark();}catch(_){}try{toRefresh();}catch(_){}var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
   var a=$("dt-letter"),b=$("dt-memo");if(a)a.setAttribute("aria-pressed",m?"false":"true");if(b)b.setAttribute("aria-pressed",m?"true":"false");
   pendUpd();}
 function pendUpd(){try{var rb=$("btn-reg");if(rb){var pd=S.docType!=="memo"&&regCfg().url&&String(S.subject||"").trim()&&!isReg();rb.classList.toggle("pend",!!pd);rb.title=pd?"ยังไม่ได้ลงทะเบียน":"";}}catch(_){}}
-document.querySelectorAll("#docSec button[data-dt]").forEach(function(b){b.addEventListener("click",function(){var t=b.dataset.dt;if((S.docType||"letter")===t)return;S.docType=t;save();docApply();schedule();});});
+document.querySelectorAll("#docSec button[data-dt]").forEach(function(b){b.addEventListener("click",function(){var t=b.dataset.dt;if((S.docType||"letter")===t)return;S.docType=t;var _sd=sdName(),_cur=String(S.to||"").trim();toKey="";if(t==="memo"&&(!_cur||_cur===DEFTO))memoTo(_sd);else if(t!=="memo"&&(_cur===_sd||_cur==="คณะครูและบุคลากร"&&false))memoTo(DEFTO);else toRefresh();save();docApply();schedule();});});
 /* ใช้ซ้ำจากทะเบียน */
 function regReuse(r){$("regmod").hidden=true;regEdit=null;$("btn-reset").click();
   S.subject=r.subject||"";if(r.to){S.to=r.to;S.toSel="";}S.autoBody=true;S.autoClosing=true;
@@ -5376,7 +5386,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=274;
+var APPV=275;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
