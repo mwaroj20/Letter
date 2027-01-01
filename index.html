@@ -553,6 +553,10 @@ html[data-doc="memo"] #btn-print{order:1}html[data-doc="memo"] #btn-new{order:0}
 #btn-reg.pend::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e8710a;border:2px solid var(--surface,#fff)}
 html[data-doc="memo"] #tpls button[data-m="0"]:not(.utpl){display:none}
 html:not([data-doc="memo"]) #tpls button[data-m="1"]{display:none}
+#tpls.tcol button.tmore{display:none}
+#tpls.chips button.tgl{grid-column:1/-1;background:transparent;border:1px dashed var(--line);color:var(--accent);font-size:13.5px;font-weight:600;min-height:40px}
+#tpls button.tgl[hidden]{display:none}
+@media(max-width:600px){.fld{margin-bottom:9px}.sec{padding-top:14px}.sec h2{margin-bottom:9px}#tpls.chips{gap:6px}}
 </style>
 
 </head><body>
@@ -3166,9 +3170,10 @@ var tplBox=$("tpls");
   tplBox.appendChild(b);})();
 var TPLCUR=null;
 function tplSync(){if(typeof tplBox==="undefined"||!tplBox)return;var on=S.autoBody!==false?tplBox.firstChild:(TPLCUR&&S.body===TPLCUR.body?TPLCUR.btn:null);
-  [].forEach.call(tplBox.querySelectorAll("button"),function(x){x.classList.toggle("sel",x===on);});}
+  [].forEach.call(tplBox.querySelectorAll("button"),function(x){x.classList.toggle("sel",x===on);});if(typeof tplMark==="function")tplMark();}
 function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.textContent=t.label;if(user)b.className="utpl";b.setAttribute("data-m",t.memo?"1":"0");
   b.addEventListener("click",function(){
+    tplUseInc(t.label);
     histFlush();
     var prev={body:S.body,closing:S.closing,ab:S.autoBody,ac:S.autoClosing,so:S.slipOn,sl:S.slip,sk:S.slipKind,to:S.to,ts:S.toSel,pd:S.parentDone};
     S.autoBody=false;S.autoClosing=false;S.body=t.body(String(S.org||"").trim()||PH);S.closing=t.closing;TPLCUR={btn:b,body:S.body};
@@ -3176,7 +3181,32 @@ function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.
     if(t.parent)applyParent();if(t.reply)applyReply();if(t.uslip){S.slipOn=true;S.slip=t.uslip;S.slipKind=t.ukind||"";}
     $("body").value=S.body;$("closing").value=S.closing;S.closingSel="";syncClosing();syncTo();syncSlip();save();schedule();histFlush();
   });tplBox.appendChild(b);return b;}
-TPL.forEach(function(t){mkTpl(t);});tplSync();
+TPL.forEach(function(t){mkTpl(t);});
+/* แม่แบบ: เรียงตามที่ใช้บ่อย + พับให้เห็น 6 อันแรก */
+var TUK="ltr.tplUse.v1",tplExp=false,tplTgl=null;
+function tplUseGet(){try{var o=JSON.parse(localStorage.getItem(TUK)||"{}");return o&&typeof o==="object"?o:{};}catch(_){return {};}}
+function tplUseInc(l){try{var o=tplUseGet();o[l]=(o[l]||0)+1;localStorage.setItem(TUK,JSON.stringify(o));}catch(_){}}
+function tplSort(){
+  if(!tplBox||!tplBox.firstChild)return;var u=tplUseGet(),first=tplBox.firstChild;
+  var bs=[].slice.call(tplBox.querySelectorAll("button")).filter(function(b){return b!==first&&b!==tplTgl;});
+  bs.forEach(function(b,i){b.__i=i;});
+  bs.sort(function(a,b){return (u[b.firstChild&&b.firstChild.nodeValue||b.textContent]||0)-(u[a.firstChild&&a.firstChild.nodeValue||a.textContent]||0)||a.__i-b.__i;});
+  bs.forEach(function(b){tplBox.appendChild(b);});
+  if(!tplTgl){tplTgl=document.createElement("button");tplTgl.type="button";tplTgl.className="tgl";tplTgl.addEventListener("click",function(){tplExp=!tplExp;tplMark();});}
+  tplBox.appendChild(tplTgl);tplMark();
+}
+function tplMark(){
+  if(!tplBox||!tplTgl)return;var memo=S.docType==="memo",first=tplBox.firstChild,n=0,sel=tplBox.querySelector("button.sel");
+  [].forEach.call(tplBox.querySelectorAll("button"),function(b){
+    if(b===first||b===tplTgl)return;
+    var hid=memo?(b.getAttribute("data-m")==="0"&&!b.classList.contains("utpl")):(b.getAttribute("data-m")==="1");
+    if(hid){b.classList.remove("tmore");return;}
+    n++;b.classList.toggle("tmore",n>6&&b!==sel);
+  });
+  tplBox.classList.toggle("tcol",!tplExp);
+  tplTgl.hidden=n<=7;tplTgl.textContent=tplExp?"ซ่อนแม่แบบ ▴":"ดูแม่แบบทั้งหมด ("+n+") ▾";
+}
+tplSort();tplSync();
 
 /* signature upload (kept in this browser only) */
 function showSig(){
@@ -4108,7 +4138,23 @@ var REGOLD="https://script.google.com/macros/s/AKfycbyovqVc-phcVL8LxQzSMdnpovagN
 function regCfg(){var o={};try{o=JSON.parse(localStorage.getItem(REGCFG)||"{}")||{};}catch(_){}var u=String(o.url||"").trim();if(u===REGOLD)u="";return {url:u,token:String(o.token||"")};}
 function regCfgSave(c){try{localStorage.setItem(REGCFG,JSON.stringify(c));}catch(_){}}
 function regQGet(){try{var a=JSON.parse(localStorage.getItem(REGQ)||"[]");return Array.isArray(a)?a:[];}catch(_){return [];}}
-function regQSet(a){try{localStorage.setItem(REGQ,JSON.stringify(a));}catch(_){a.forEach(function(x){delete x.pdf;});try{localStorage.setItem(REGQ,JSON.stringify(a));toast("พื้นที่เก็บในเครื่องไม่พอ รายการที่ค้างจะลงทะเบียนโดยไม่แนบไฟล์ PDF");}catch(__){}}}
+function regQSet(a){try{localStorage.setItem(REGQ,JSON.stringify(a));}catch(_){a.forEach(function(x){if(x.pdf)x.noPdf=true;delete x.pdf;});try{localStorage.setItem(REGQ,JSON.stringify(a));toast("พื้นที่เก็บในเครื่องไม่พอ รายการที่ค้างจะลงทะเบียนโดยไม่แนบไฟล์ PDF");}catch(__){}}}
+/* สร้างไฟล์ PDF สำหรับแนบทะเบียน: ลองใหม่ได้ 3 ครั้ง ตรวจว่าไฟล์ไม่ว่างและเป็น PDF จริง ไม่เงียบเมื่อพลาด */
+async function regMakePdf(){
+  var lastE=null;
+  for(var i=0;i<3;i++){
+    try{
+      await Promise.race([window.ensureLib(),new Promise(function(_,rej){setTimeout(function(){rej(new Error("โหลดตัวสร้าง PDF ไม่ทัน (สัญญาณช้า)"));},20000);})]);
+      if(!window.PDFLib)throw new Error("ตัวสร้าง PDF ยังไม่พร้อม");
+      var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));
+      if(!blob||!blob.size||blob.size<500)throw new Error("ไฟล์ PDF ที่สร้างว่างเปล่า");
+      var hd=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+      if(String.fromCharCode.apply(null,hd)!=="%PDF-")throw new Error("ไฟล์ PDF ที่สร้างไม่ถูกต้อง");
+      return blob;
+    }catch(e){lastE=e;window.__libP=null;await new Promise(function(r){setTimeout(r,700);});}
+  }
+  throw lastE||new Error("สร้างไฟล์ PDF ไม่สำเร็จ");
+}
 function blobB64(b){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1]||"");};fr.onerror=function(){rej(new Error("อ่านไฟล์ไม่ได้"));};fr.readAsDataURL(b);});}
 function regId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function regCall(body){if(window.__regMock)return window.__regMock(body);var c=regCfg();if(!c.url)return Promise.reject(new Error("ยังไม่ได้ตั้งค่าการเชื่อมต่อ"));
@@ -4127,26 +4173,37 @@ async function regSaveCur(after,force){var c=regCfg();
     var dr=dv?await regCircCur():await regReplaceCur();if(dr!=="new"){if(after)after(!!dr);return;}force=true;}
   var rec={id:regId(),bookNo:fullNo(),no:bookNoNum(fullNo())||undefined,date:String(S.date||""),to:regCurTo(),subject:subj,note:""};
   var bt=$("btn-reg");bt.disabled=true;
-  try{try{await ensureLib();}catch(_){}if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";}
-    else toast("ตัวสร้าง PDF ยังโหลดไม่เสร็จ จึงลงทะเบียนโดยไม่แนบไฟล์");}
-  catch(e){toast("แนบไฟล์ PDF ไม่ได้ จึงลงทะเบียนโดยไม่แนบไฟล์");rec.pdf=undefined;}
+  try{regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await regMakePdf();rec.pdf=await blobB64(blob);rec.pdfName=cleanName(S.subject)+".pdf";}
+  catch(e){
+    hideToast();bt.disabled=false;
+    var go=await askYes("สร้างไฟล์ PDF ไม่สำเร็จ","สาเหตุ: "+(e&&e.message||e)+"\n\nยังไม่ได้ใช้เลขทะเบียน\n• ยกเลิก แล้วลองกดลงทะเบียนใหม่ (แนะนำ)\n• หรือลงทะเบียนไปก่อนโดยไม่แนบไฟล์ แล้วแนบภายหลังจากหน้าทะเบียน (ปุ่มแนบ PDF)","ลงทะเบียนโดยไม่แนบไฟล์",false,"ยกเลิก ลองใหม่");
+    if(go!==true){if(after)after(false);return;}
+    rec.pdf=undefined;rec.noPdf=true;}
   bt.disabled=false;regSend(rec,!!force,after);}
 function regMark(rec){S.regOK=rec.bookNo+"|"+rec.date;save();}
 function regSend(rec,force,after){var b=$("btn-reg");b.disabled=true;regBusy("กำลังส่งเข้าทะเบียน"+(rec.pdf?" (แนบ PDF ประมาณ "+Math.round(rec.pdf.length/1024)+" KB)":"")+" กรุณารอสักครู่…");
-  regCall({op:"add",rec:rec,force:force}).then(function(j){b.disabled=false;
+  var onOk=function(j){b.disabled=false;
     if(j.dup){dupChoose().then(async function(v){if(v===null){if(after)after(false);return;}var r=v?await regCircCur():await regReplaceCur();if(r==="new")regSend(rec,true,after);else if(after)after(!!r);});return;}
-    window.__regT=0;regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
-  }).catch(function(e){b.disabled=false;
-    if(e.net){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง");if(after)after(true);}
-    else{toast("ลงทะเบียนไม่สำเร็จ: "+e.message);if(after)after(false);}});}
+    window.__regT=0;regMark(rec);if(j.rec&&!regRows.some(function(x){return x.id===j.rec.id;}))regRows.push(j.rec);regLoaded=true;noRecalc();if(!$("regmod").hidden&&!regEdit)regRender();toast(!rec.pdf?"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+" (ยังไม่มีไฟล์ PDF แนบ — แนบภายหลังได้จากหน้าทะเบียน)":!j.rec.fileErr&&!j.rec.file?"ลงทะเบียนแล้ว แต่เซิร์ฟเวอร์ไม่ได้เก็บไฟล์ PDF — Apps Script ยังเป็นรุ่นเก่า ให้ Deploy เวอร์ชันใหม่ (ทดสอบที่ตั้งค่าทะเบียน)":j.rec.fileErr?"ลงทะเบียนแล้ว (ที่ "+j.rec.no+"/"+j.rec.year+") แต่แนบไฟล์ไม่สำเร็จ: "+j.rec.fileErr:"ลงทะเบียนแล้ว เลขทะเบียนส่งที่ "+j.rec.no+"/"+j.rec.year+(j.rec.file?" พร้อมแนบไฟล์ PDF":""));regListLoad(true);if(after)after(true);
+  };
+  var queueIt=function(){var q=regQGet();q.push(rec);regQSet(q);regMark(rec);noRecalc();toast("ส่งเข้าทะเบียนไม่ได้ เก็บรายการไว้ในเครื่องแล้ว จะส่งเมื่อเปิด ทะเบียนหนังสือส่ง"+(rec.pdf?" (ไฟล์ PDF ยังเก็บไว้รอส่งด้วย)":""));if(after)after(true);};
+  regCall({op:"add",rec:rec,force:force}).then(onOk).catch(function(e){b.disabled=false;
+    if(e.net){   /* อาจหมดเวลาแต่เซิร์ฟเวอร์บันทึกสำเร็จแล้ว: ตรวจในทะเบียนก่อนเก็บเข้าคิว เพื่อไม่ให้ซ้ำ */
+      regBusy("ตรวจสอบว่าบันทึกเข้าทะเบียนสำเร็จแล้วหรือยัง…");b.disabled=true;
+      regCall({op:"list"}).then(function(l){b.disabled=false;var f=(l.rows||[]).filter(function(x){return x.id===rec.id;})[0];if(f)onOk({rec:f});else queueIt();}).catch(function(){b.disabled=false;queueIt();});return;}
+    toast("ลงทะเบียนไม่สำเร็จ: "+e.message);if(after)after(false);});}
 function regFlush(){var q=regQGet();if(!q.length||!regCfg().url||!regCfg().token)return Promise.resolve();
-  var left=[],skipped=0,p=regCall({op:"list"}).then(function(j){regRows=j.rows||regRows;regLoaded=true;}).catch(function(){});
+  var left=[],skipped=0,fixed=0,nopdf=[],p=regCall({op:"list"}).then(function(j){regRows=j.rows||regRows;regLoaded=true;}).catch(function(){});
   q.forEach(function(rec){p=p.then(function(){
     var m=/^(\d{4})/.exec(rec.date||""),y=m?+m[1]+543:thYear(),k=regNoKey(rec.bookNo);
-    if(regRows.some(function(x){return +x.year===y&&regNoKey(x.bookNo)===k;})){skipped++;return null;}   /* เลขนี้มีในทะเบียนแล้ว: ไม่เพิ่มซ้ำ */
-    return regCall({op:"add",rec:rec,force:true}).then(function(j){if(j&&j.rec)regRows.push(j.rec);});}).catch(function(e){left.push(rec);});});
+    var ex=regRows.filter(function(x){return (x.id===rec.id)||(+x.year===y&&regNoKey(x.bookNo)===k);})[0];
+    if(ex){   /* เลขนี้มีในทะเบียนแล้ว: ไม่เพิ่มซ้ำ แต่ถ้ารายการนั้นยังไม่มีไฟล์และเรามีไฟล์ค้างอยู่ ให้แนบให้ */
+      if(!ex.file&&rec.pdf&&ex.id===rec.id)return regCall({op:"attach",id:ex.id,pdf:rec.pdf}).then(function(j){ex.file=j.file;fixed++;});
+      skipped++;return null;}
+    return regCall({op:"add",rec:rec,force:true}).then(function(j){if(j&&j.rec)regRows.push(j.rec);if(rec.noPdf)nopdf.push(rec.bookNo||("#"+(j&&j.rec&&j.rec.no)));});}).catch(function(e){left.push(rec);});});
   return p.then(function(){regQSet(left);var ok=q.length-left.length-skipped;
-    if(ok>0)toast("ส่งรายการที่ค้างเข้าทะเบียนแล้ว "+ok+" รายการ");
+    if(ok>0)toast("ส่งรายการที่ค้างเข้าทะเบียนแล้ว "+ok+" รายการ"+(nopdf.length?" — แต่ "+nopdf.length+" รายการไม่มีไฟล์ PDF (พื้นที่เครื่องไม่พอ) ให้แนบจากหน้าทะเบียน: "+nopdf.join(", "):""));
+    if(fixed&&!(ok>0))toast("แนบไฟล์ PDF ให้รายการที่ค้างแล้ว "+fixed+" รายการ");
     if(skipped)toast("รายการค้าง "+skipped+" รายการ มีเลขที่นี้ในทะเบียนอยู่แล้ว จึงไม่เพิ่มซ้ำ (ลบออกจากรายการรอส่ง)");
     regCacheSet(regRows);noRecalc();});}
 var RCK="ltr.regrows.v1";
@@ -4366,8 +4423,7 @@ async function regFindByNo(){
   return m[0]||null;
 }
 async function regPutPdf(r){
-  try{await ensureLib();}catch(_){}
-  if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));regBusy("กำลังอัปโหลดไฟล์ PDF ใหม่เข้าทะเบียน…");await regCall({op:"attach",id:r.id,pdf:await blobB64(blob)});}
+  regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await regMakePdf();regBusy("กำลังอัปโหลดไฟล์ PDF ใหม่เข้าทะเบียน…");await regCall({op:"attach",id:r.id,pdf:await blobB64(blob)});
 }
 /* แทนที่: เขียนทับรายการเดิมของเลขนี้ → "new" ถ้าไม่พบรายการเดิม */
 async function regReplaceCur(){
@@ -4409,8 +4465,7 @@ async function regUpdateCur(){
     var nt=regMergeTo(r.to,regCurTo());
     await regCall({op:"update",rec:{id:r.id,bookNo:r.bookNo,date:r.date,to:nt,subject:String(S.subject||"").trim(),note:r.note||""}});
     r.to=nt;r.subject=String(S.subject||"").trim();
-    try{await ensureLib();}catch(_){}
-    if(window.PDFLib){regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await fitPdf(await mergeAttachments(await buildPdfBlob()));regBusy("กำลังอัปโหลดไฟล์ PDF ใหม่เข้าทะเบียน…");await regCall({op:"attach",id:r.id,pdf:await blobB64(blob)});}
+    regBusy("กำลังเตรียมไฟล์ PDF…");var blob=await regMakePdf();regBusy("กำลังอัปโหลดไฟล์ PDF ใหม่เข้าทะเบียน…");await regCall({op:"attach",id:r.id,pdf:await blobB64(blob)});
     window.__regT=0;toast("อัปเดตรายการเดิมในทะเบียนแล้ว");return true;
   }catch(e){toast("อัปเดตทะเบียนไม่ได้: "+(e&&e.message||e));return false;}
 }
@@ -4442,7 +4497,7 @@ function goSend2b(sb,mode){
   document.addEventListener("click",closeAll);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll();});})();
 /* ชนิดเอกสาร: หนังสือภายนอก / บันทึกข้อความ */
-function docApply(){var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
+function docApply(){try{if(typeof tplMark==="function")tplMark();}catch(_){}var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
   var a=$("dt-letter"),b=$("dt-memo");if(a)a.setAttribute("aria-pressed",m?"false":"true");if(b)b.setAttribute("aria-pressed",m?"true":"false");
   pendUpd();}
 function pendUpd(){try{var rb=$("btn-reg");if(rb){var pd=S.docType!=="memo"&&regCfg().url&&String(S.subject||"").trim()&&!isReg();rb.classList.toggle("pend",!!pd);rb.title=pd?"ยังไม่ได้ลงทะเบียน":"";}}catch(_){}}
@@ -4744,6 +4799,7 @@ function utRender(){
     x.addEventListener("click",function(ev){ev.stopPropagation();ev.preventDefault();askYes("ลบแม่แบบ","ลบแม่แบบ “"+u.label+"” ใช่ไหม","ลบ",true).then(function(ok){if(!ok)return;var a=utGet();a.splice(i,1);utSet(a);utRender();});});
     b.appendChild(x);
   });
+  if(typeof tplSort==="function")tplSort();
 }
 utRender();
 $("tplSave").addEventListener("click",function(){
@@ -5313,7 +5369,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=271;
+var APPV=273;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
