@@ -488,7 +488,7 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 :root[data-tone="cream"] .dlgmod{--accent:#8a6a0a;--accent-soft:#f3e9b8}
 :root[data-tone="stone"] .dlgmod{--accent:#5a5248;--accent-soft:#dedad3}
 
-#btn-guide3,#btn-set3{display:none}#btn-send2 svg{display:none}
+#btn-guide3{display:none}#btn-send2 svg{display:none}
 @media (pointer:coarse) and (hover:none){
  .bar .actions{gap:6px}
  .arow{gap:6px}
@@ -512,9 +512,9 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
  .bar{padding-block:5px 6px!important;margin-bottom:8px!important;gap:0!important}
  .bar .actions{flex:1 1 100%;order:1;width:100%;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px}
  .arow{display:contents!important}
- .actions>.arow>button,.actions .dd{flex:1 1 0!important;min-width:0}
+ .actions>.arow>button,.actions .dd{flex:1 1 auto!important;min-width:0}
  .actions .dd>button{width:100%}
- .actions button{min-height:48px!important;padding:4px 2px!important;font-size:11px;line-height:1.15;gap:2px;flex-direction:column;justify-content:center;align-items:center;border-radius:10px;white-space:nowrap}
+ .actions button{min-height:48px!important;padding:4px 3px!important;font-size:11px;line-height:1.15;gap:2px;flex-direction:column;justify-content:center;align-items:center;border-radius:10px;white-space:nowrap}
  .actions button svg{display:block;width:19px;height:19px}
  .actions .ddm button{flex-direction:row;min-height:44px!important;font-size:15px;padding:9px 14px!important;gap:10px;justify-content:flex-start;white-space:normal}
  #btn-new{order:0}#btn-reg{order:1}#btn-regview{order:2}#btn-print{order:3}#btn-send2{order:4}.actions .dd{order:5}
@@ -557,6 +557,11 @@ html:not([data-doc="memo"]) #tpls button[data-m="1"]{display:none}
 #tpls.chips button.tgl{grid-column:1/-1;background:transparent;border:1px dashed var(--line);color:var(--accent);font-size:13.5px;font-weight:600;min-height:40px}
 #tpls button.tgl[hidden]{display:none}
 @media(max-width:600px){.fld{margin-bottom:9px}.sec{padding-top:14px}.sec h2{margin-bottom:9px}#tpls.chips{gap:6px}}
+#btn-settings{display:none!important}
+#sharemenu{left:auto;right:0;padding:0;min-width:300px;max-width:92vw;max-height:78vh;overflow:auto}
+#sharemenu #expmenu{display:flex;flex-direction:column;padding:6px;min-width:0;border-radius:0}
+@media(max-width:600px){#sharemenu{min-width:270px}#sharemenu #expmenu button{flex-direction:row!important;align-items:center!important;gap:12px!important;padding:9px 12px!important}#sharemenu #expmenu .ddt{font-size:16px}#sharemenu #expmenu .dds{font-size:12.5px}}
+.dd:nth-last-child(2) .ddm{left:auto;right:0}
 </style>
 
 </head><body>
@@ -576,14 +581,16 @@ html:not([data-doc="memo"]) #tpls button[data-m="1"]{display:none}
       <button id="btn-print" class="primary" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>พิมพ์</button>
       <button id="btn-send2" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>ส่ง AMSS+</span></button>
       <button id="btn-settings" class="gearbtn" type="button" title="ตั้งค่า (หน่วยงาน)" aria-label="ตั้งค่า (หน่วยงาน)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ตั้งค่า</span></button>
+      <div class="dd"><button id="btn-share" type="button" title="แชร์" aria-label="แชร์" aria-haspopup="true" aria-expanded="false" data-dd="sharemenu"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4l4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>แชร์</button>
+        <div class="ddm" id="sharemenu" hidden>
+          <div id="expmenu"><button id="exp-pdf" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.500 16.500v-4h1.300a1.200 1.200 0 0 1 0 2.400H8.500M13 12.500v4h.8a2 2 0 0 0 0-4z"/></svg><span class="ddtx"><span class="ddt">ไฟล์ PDF</span><span class="dds">เหมาะกับส่งต่อและพิมพ์</span></span></button><button id="exp-word" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="ddtx"><span class="ddt">ไฟล์ Word</span><span class="dds">แก้ไขต่อใน Word ได้</span></span></button><button id="exp-img" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 4.500 4"/></svg><span class="ddtx"><span class="ddt">รูปภาพ (JPG)</span><span class="dds">ส่งทาง LINE ได้ (หลายหน้า = หลายรูป)</span></span></button><button id="exp-copy" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 4.500 4"/></svg><span class="ddtx"><span class="ddt">คัดลอกรูปภาพ</span><span class="dds">แล้วกด Ctrl+V วางใน LINE / แชตบนคอม</span></span></button></div>
+        </div></div>
       <div class="dd"><button id="btn-more" type="button" title="เพิ่มเติม" aria-label="เพิ่มเติม" aria-haspopup="true" aria-expanded="false" data-dd="moremenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>เพิ่มเติม ▾</button>
         <div class="ddm" id="moremenu" hidden>
           <button id="btn-col" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>คอลเล็กชั่น <span id="colcount"></span></button>
           <button type="button" id="btn-drafts"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15.500l5-5 1.500 1.500-5 5-2 .5z"/></svg>ฉบับร่าง <span id="drcount"></span></button>
           <button type="button" class="ddgrp" id="grp-save" aria-expanded="false"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span class="gtx">บันทึกเป็นไฟล์</span><span class="chev" aria-hidden="true">▾</span></button>
           <div id="savemenu" hidden><button id="btn-docx" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>บันทึกเป็น Word</span></button><button id="btn-pdf" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.500 16.500v-4h1.300a1.200 1.200 0 0 1 0 2.400H8.500M13 12.500v4h.8a2 2 0 0 0 0-4z"/></svg><span>บันทึกเป็น PDF</span></button><button id="btn-saveimg" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 4.500 4"/></svg><span>บันทึกเป็นรูปภาพ (JPG)</span></button></div>
-          <button type="button" class="ddgrp" id="grp-share" aria-expanded="false"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4l4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span class="gtx">แชร์</span><span class="chev" aria-hidden="true">▾</span></button>
-          <div id="expmenu" hidden><button id="exp-pdf" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.500 16.500v-4h1.300a1.200 1.200 0 0 1 0 2.400H8.500M13 12.500v4h.8a2 2 0 0 0 0-4z"/></svg><span class="ddtx"><span class="ddt">ไฟล์ PDF</span><span class="dds">เหมาะกับส่งต่อและพิมพ์</span></span></button><button id="exp-word" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="ddtx"><span class="ddt">ไฟล์ Word</span><span class="dds">แก้ไขต่อใน Word ได้</span></span></button><button id="exp-img" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 4.500 4"/></svg><span class="ddtx"><span class="ddt">รูปภาพ (JPG)</span><span class="dds">ส่งทาง LINE ได้ (หลายหน้า = หลายรูป)</span></span></button><button id="exp-copy" type="button"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 4.500 4"/></svg><span class="ddtx"><span class="ddt">คัดลอกรูปภาพ</span><span class="dds">แล้วกด Ctrl+V วางใน LINE / แชตบนคอม</span></span></button></div>
           <div class="ddline" role="separator"></div>
           <button type="button" id="btn-attclear"><svg class="mi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></svg><span class="gtx">เอาเอกสารแนบออกทั้งหมด</span></button>
           <div class="ddline" role="separator"></div>
@@ -5119,7 +5126,7 @@ function uiUpd(){
 
 /* เมนูเพิ่มเติม: กลุ่ม บันทึกเป็นไฟล์ / แชร์ ซ่อนไว้ กดหัวข้อก่อนจึงแสดง */
 (function(){
-  var G=[["grp-save","savemenu"],["grp-share","expmenu"]];
+  var G=[["grp-save","savemenu"]];
   function set(id,open){var h=$(id[0]),m=$(id[1]);h.setAttribute("aria-expanded",String(open));m.hidden=!open;}
   G.forEach(function(g){$(g[0]).addEventListener("click",function(e){
     e.stopPropagation();var was=!$(g[1]).hidden;G.forEach(function(x){set(x,false);});set(g,!was);});});
@@ -5369,7 +5376,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=273;
+var APPV=274;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
