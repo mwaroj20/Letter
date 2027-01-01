@@ -498,6 +498,13 @@ html[data-big="1"] .panel,html[data-big="1"] .bar{zoom:1.15}html[data-big="1"] .
 }
 @media (pointer:coarse) and (hover:none) and (max-width:390px){.actions button{padding:3px 7px;font-size:13px}}
 
+@media (pointer:coarse) and (hover:none){
+ .bar .brand,.bar .hdrguide{display:none!important}
+ #btn-guide3{display:flex}
+ .bar{padding-block:5px 6px!important;margin-bottom:8px!important;gap:0!important}
+ .bar .actions{flex:1 1 100%;order:1;width:100%;justify-content:center}
+}
+@media (pointer:coarse) and (hover:none) and (min-width:601px) and (max-width:800px){.bar .actions,.arow{gap:4px}.bar .actions{flex-direction:row!important;flex-wrap:nowrap!important;gap:5px!important}.arow{display:contents!important}.actions button{padding:3px 7px!important;font-size:13px!important}.actions .ddm button{font-size:15px!important;padding:9px 14px!important}}
 @media (pointer:coarse) and (hover:none) and (max-width:600px){
  .bar .brand,.bar .hdrguide{display:none!important}
  #btn-guide3,#btn-set3{display:flex}
@@ -542,6 +549,10 @@ html[data-doc="memo"] #btn-regview{display:none!important}
 html[data-doc="memo"] .actions{flex-direction:row;flex-wrap:wrap}
 html[data-doc="memo"] .arow{display:contents}
 html[data-doc="memo"] #btn-print{order:1}html[data-doc="memo"] #btn-new{order:0}html[data-doc="memo"] #btn-settings{order:2}html[data-doc="memo"] .dd{order:3}
+#btn-reg.pend{position:relative}
+#btn-reg.pend::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e8710a;border:2px solid var(--surface,#fff)}
+html[data-doc="memo"] #tpls button[data-m="0"]:not(.utpl){display:none}
+html:not([data-doc="memo"]) #tpls button[data-m="1"]{display:none}
 </style>
 
 </head><body>
@@ -2316,6 +2327,7 @@ try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof
 if(!S.tbls||typeof S.tbls!=="object")S.tbls={};if(!S.imgs||typeof S.imgs!=="object")S.imgs={};Object.keys(S.imgs).forEach(function(k){if(S.imgs[k]&&S.imgs[k].u)imgStore[k]=S.imgs[k].u;});
 try{var rs=localStorage.getItem(SIGKEY);if(rs){var so=JSON.parse(rs);if(so&&so.url)customSig=so;}}catch(e){}
 if(!Array.isArray(S.encl))S.encl=[];
+try{var _td=todayISO();if(S.date&&!S.dateMan&&S.date<_td&&!(S.regOK&&String(S.regOK).split("|")[1]===S.date))S.date=_td;}catch(e){}
 
 var TPL=[
  {label:"ส่งเอกสาร",body:function(o){return "ด้วย"+o+"ได้ดำเนินการ"+PH+" เรียบร้อยแล้ว จึงขอส่ง"+PH+" มาพร้อมหนังสือนี้";},closing:"จึงเรียนมาเพื่อโปรดทราบ"},
@@ -2331,6 +2343,14 @@ var TPL=[
  {label:"ย้ายนักเรียน",body:function(o){return "ด้วย ด.ช./ด.ญ. "+PH+" เลขประจำตัวนักเรียน "+PH+" ชั้น "+PH+" นักเรียนของ"+o+"\nผู้ปกครองมีความประสงค์ขอย้ายนักเรียนไปเรียน ณ "+PH+" เนื่องจาก"+PH+"\nในการนี้ "+o+"ได้พิจารณาอนุญาตให้ย้ายตามความประสงค์ดังกล่าวแล้ว จึงขอส่งเอกสารหลักฐานทางการศึกษา ได้แก่ "+PH+" มาพร้อมหนังสือนี้";},closing:"จึงเรียนมาเพื่อโปรดทราบ และดำเนินการต่อไป"},
  {label:"แจ้งเพื่อทราบ",body:function(o){return "ตามที่"+PH+" นั้น\nในการนี้ "+o+"จึงขอแจ้งให้ทราบว่า"+PH;},closing:"จึงเรียนมาเพื่อโปรดทราบ"},
  {label:"ส่งนักเรียนแข่งขัน",body:function(o){return "ด้วย"+o+"ได้ส่งนักเรียนเข้าร่วม"+PH+" ในวันที่ "+PH+" ณ "+PH+"\nในการนี้ จึงขอส่งรายชื่อนักเรียนและครูผู้ควบคุม จำนวน "+PH+" คน มาพร้อมหนังสือนี้ เพื่อโปรดพิจารณาดำเนินการต่อไป";},closing:"จึงเรียนมาเพื่อโปรดทราบ และพิจารณาดำเนินการ"},
+ {label:"ขออนุญาตไปราชการ",memo:true,body:function(o){return "ด้วยข้าพเจ้ามีความประสงค์จะขออนุญาตไปราชการ เรื่อง "+PH+" ณ "+PH+" ในวันที่ "+PH+" ถึงวันที่ "+PH+" รวม "+PH+" วัน\nทั้งนี้ ได้มอบหมายให้"+PH+" ปฏิบัติหน้าที่แทนในระหว่างที่ไปราชการ";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต"},
+ {label:"ขออนุญาตลา",memo:true,body:function(o){return "ด้วยข้าพเจ้ามีความประสงค์จะขออนุญาตลา"+PH+" เนื่องจาก"+PH+" ตั้งแต่วันที่ "+PH+" ถึงวันที่ "+PH+" รวม "+PH+" วัน\nทั้งนี้ ได้มอบหมายให้"+PH+" ปฏิบัติหน้าที่แทนในระหว่างที่ลา";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต"},
+ {label:"ขอใช้สถานที่/วัสดุ",memo:true,body:function(o){return "ด้วยข้าพเจ้ามีความประสงค์จะขอใช้"+PH+" เพื่อ"+PH+" ในวันที่ "+PH+" เวลา "+PH+" น.";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต"},
+ {label:"ขออนุมัติโครงการ/กิจกรรม",memo:true,body:function(o){return "ด้วยฝ่าย/กลุ่มสาระ"+PH+" มีความประสงค์จะจัดโครงการ/กิจกรรม "+PH+" ในวันที่ "+PH+" ณ "+PH+" โดยมีวัตถุประสงค์เพื่อ"+PH+" ใช้งบประมาณ "+PH+" บาท จาก"+PH+"\nรายละเอียดตามเอกสารที่แนบมาพร้อมนี้";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ"},
+ {label:"ขออนุมัติจัดซื้อ/จัดจ้าง",memo:true,body:function(o){return "ด้วยข้าพเจ้ามีความประสงค์จะขออนุมัติจัดซื้อ/จัดจ้าง "+PH+" จำนวน "+PH+" รายการ เพื่อใช้ในการ"+PH+" เป็นเงินประมาณ "+PH+" บาท จาก"+PH;},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ"},
+ {label:"รายงานผลการดำเนินงาน",memo:true,body:function(o){return "ตามที่ข้าพเจ้าได้รับมอบหมายให้"+PH+" นั้น\nบัดนี้ ได้ดำเนินการเสร็จเรียบร้อยแล้ว ผลการดำเนินงานสรุปได้ว่า "+PH;},closing:"จึงเรียนมาเพื่อโปรดทราบ"},
+ {label:"แจ้งครูและบุคลากร",memo:true,body:function(o){return "ด้วยโรงเรียนกำหนด"+PH+" ในวันที่ "+PH+" เวลา "+PH+" น. ณ "+PH+"\nในการนี้ จึงขอแจ้งให้ครูและบุคลากรทุกท่านทราบ และปฏิบัติดังนี้ "+PH;},closing:"จึงเรียนมาเพื่อโปรดทราบและปฏิบัติ"},
+ {label:"ขอเบิกเงิน/ขออนุมัติใช้เงิน",memo:true,body:function(o){return "ด้วยข้าพเจ้ามีความประสงค์จะขอเบิกเงิน "+PH+" จำนวน "+PH+" บาท เพื่อ"+PH+" ตามหลักฐานที่แนบมาพร้อมนี้";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ"},
  {label:"ขอส่งรายชื่อ/ข้อมูล",body:function(o){return "ตามหนังสือ"+PH+" ที่ขอให้"+o+"ส่งข้อมูล"+PH+" นั้น\nในการนี้ "+o+"ได้รวบรวมข้อมูลดังกล่าวเรียบร้อยแล้ว จึงขอส่ง"+PH+" มาพร้อมหนังสือนี้";},closing:"จึงเรียนมาเพื่อโปรดทราบ"},
  {label:"ขอสนับสนุน/บริจาค",body:function(o){return "ด้วย"+o+"มีความประสงค์จะ"+PH+" เพื่อ"+PH+" แต่ยังขาดแคลน"+PH+"\nในการนี้ จึงขอรับการสนับสนุน"+PH+" จำนวน "+PH+" เพื่อนำไปใช้ประโยชน์แก่นักเรียนต่อไป";},closing:"จึงเรียนมาเพื่อโปรดพิจารณาให้การสนับสนุน และขอขอบคุณมา ณ โอกาสนี้"},
  {label:"ขอเชิญเป็นประธาน/เกียรติ",body:function(o){return "ด้วย"+o+"กำหนดจัด"+PH+" ในวันที่ "+PH+" เวลา "+PH+" น. ณ "+PH+"\nในการนี้ จึงขอเชิญท่านเป็น"+PH+" เพื่อเป็นเกียรติแก่งานดังกล่าว";},closing:"จึงเรียนมาเพื่อโปรดทราบ และขอเชิญเป็นเกียรติในงานดังกล่าว"},
@@ -3035,7 +3055,7 @@ function stepNo(d){
 $("btn-next").addEventListener("click",function(){stepNo(1);});
 $("btn-prev").addEventListener("click",function(){stepNo(-1);});
 $("no").addEventListener("input",function(){var v=this.value.replace(/\D/g,"").slice(0,3);if(v!==this.value)this.value=v;S.noNum=v;if(S.noCirc){S.noCirc=false;updatePre();}save();schedule();noUi();});
-$("date").addEventListener("input",function(){noRecalc();});$("date").addEventListener("change",function(){noRecalc();});
+$("date").addEventListener("input",function(){S.dateMan=true;save();noRecalc();});$("date").addEventListener("change",function(){noRecalc();});
 $("no").addEventListener("change",function(){noAuto();noUi();});
 $("no").addEventListener("keydown",function(e){if(e.key==="ArrowUp"){e.preventDefault();stepNo(1);}else if(e.key==="ArrowDown"){e.preventDefault();stepNo(-1);}});
 function updatePre(){$("nopre").textContent=(S.noPre||"")+(S.noCirc?"ว ":"");var b=$("toAll"),b2=$("toSep");if(b)b.hidden=!S.noCirc;if(b2)b2.hidden=!S.noCirc;}
@@ -3043,6 +3063,8 @@ var NOEXP=null,regLoaded=false;
 function thYear(){var m=/^(\d{4})/.exec(S.date||"");return m?(+m[1]+543):(new Date().getFullYear()+543);}
 function bookNoNum(b){var m=/\/\s*(?:ว\s*)?(\d+)\s*$/.exec(String(b||""));return m?+m[1]:null;}
 function noRecalc(){
+  try{regCountUpd();}catch(_){}
+  setTimeout(pendUpd,0);
   var c=regCfg();
   if(!c.url||!c.token||!regLoaded){NOEXP=null;noUi();return;}
   var y=thYear(),pre=String(S.noPre||""),used={},max=0,gaps=[],i;
@@ -3145,7 +3167,7 @@ var tplBox=$("tpls");
 var TPLCUR=null;
 function tplSync(){if(typeof tplBox==="undefined"||!tplBox)return;var on=S.autoBody!==false?tplBox.firstChild:(TPLCUR&&S.body===TPLCUR.body?TPLCUR.btn:null);
   [].forEach.call(tplBox.querySelectorAll("button"),function(x){x.classList.toggle("sel",x===on);});}
-function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.textContent=t.label;if(user)b.className="utpl";
+function mkTpl(t,user){var b=document.createElement("button");b.type="button";b.textContent=t.label;if(user)b.className="utpl";b.setAttribute("data-m",t.memo?"1":"0");
   b.addEventListener("click",function(){
     histFlush();
     var prev={body:S.body,closing:S.closing,ab:S.autoBody,ac:S.autoClosing,so:S.slipOn,sl:S.slip,sk:S.slipKind,to:S.to,ts:S.toSel,pd:S.parentDone};
@@ -4421,7 +4443,9 @@ function goSend2b(sb,mode){
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll();});})();
 /* ชนิดเอกสาร: หนังสือภายนอก / บันทึกข้อความ */
 function docApply(){var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
-  var a=$("dt-letter"),b=$("dt-memo");if(a)a.setAttribute("aria-pressed",m?"false":"true");if(b)b.setAttribute("aria-pressed",m?"true":"false");}
+  var a=$("dt-letter"),b=$("dt-memo");if(a)a.setAttribute("aria-pressed",m?"false":"true");if(b)b.setAttribute("aria-pressed",m?"true":"false");
+  pendUpd();}
+function pendUpd(){try{var rb=$("btn-reg");if(rb){var pd=S.docType!=="memo"&&regCfg().url&&String(S.subject||"").trim()&&!isReg();rb.classList.toggle("pend",!!pd);rb.title=pd?"ยังไม่ได้ลงทะเบียน":"";}}catch(_){}}
 document.querySelectorAll("#docSec button[data-dt]").forEach(function(b){b.addEventListener("click",function(){var t=b.dataset.dt;if((S.docType||"letter")===t)return;S.docType=t;save();docApply();schedule();});});
 /* ใช้ซ้ำจากทะเบียน */
 function regReuse(r){$("regmod").hidden=true;regEdit=null;$("btn-reset").click();
@@ -4500,7 +4524,7 @@ $("exp-copy").addEventListener("click",async function(){
 $("btn-saveimg").addEventListener("click",async function(){try{toast("กำลังเตรียมรูปภาพ…");var f=await makeFile("img");downloadFile(f);toast("บันทึกรูปภาพแล้ว");}catch(e){toast("ไม่สำเร็จ: "+e.message);}});
 function thNum(n){return String(n).replace(/\d/g,function(d){return "๐๑๒๓๔๕๖๗๘๙".charAt(+d);});}
 function regCountUpd(){var el=$("regcount");if(!el)return;if(!regRows.length){el.textContent=regQGet().length?"(รอส่ง "+regQGet().length+")":"";el.setAttribute("data-n",regQGet().length?String(regQGet().length):"");return;}
-  var y=new Date().getFullYear()+543,n=regRows.filter(function(r){return r.year===y;}).length;el.textContent="("+n+")"+(regQGet().length?" · รอส่ง "+regQGet().length:"");el.setAttribute("data-n",String(n));}
+  var y=new Date().getFullYear()+543,n=regRows.filter(function(r){return +r.year===y;}).length;el.textContent="("+n+")"+(regQGet().length?" · รอส่ง "+regQGet().length:"");el.setAttribute("data-n",String(n));}
 if(regCfg().url&&regCfg().token){if(!regRows.length)regRows=regCacheGet();regCall({op:"list"}).then(function(j){regRows=j.rows||[];regCacheSet(regRows);regLoaded=true;regCountUpd();noRecalc();}).catch(function(){});}
 /* เตือนถ้า Apps Script ของทะเบียนยังเป็นรุ่นเก่า (เลขทะเบียนจะไม่ตรงกับเลขที่หนังสือ) */
 if(regCfg().url&&regCfg().token){setTimeout(function(){var k="ltr.gsw";try{if(sessionStorage.getItem(k))return;}catch(_){}
@@ -4880,7 +4904,7 @@ function colUse(id){
   var kept=keepCurrentAsDraft();
   var prev=JSON.parse(JSON.stringify(S)),nn=S.noNum;
   if(isReg()){var rn=parseInt(String(S.noNum||"").replace(/\D/g,""),10);if(!isNaN(rn)&&rn<999)nn=String(rn+1);}
-  Object.assign(S,JSON.parse(JSON.stringify(c.d)),{date:todayISO(),noNum:nn});
+  Object.assign(S,JSON.parse(JSON.stringify(c.d)),{date:todayISO(),dateMan:false,noNum:nn});
   noRecalc();if(NOEXP)S.noNum=String(NOEXP.exp);
   save();fill();schedule();noUi();$("colmod").hidden=true;
   toast("ใส่ “"+c.name+"” ในฟอร์มแล้ว"+(kept?" (เก็บฉบับเดิมไว้ในฉบับร่าง)":""),{label:"ย้อนกลับ",fn:function(){S=prev;save();fill();schedule();hideToast();}});
@@ -5226,7 +5250,7 @@ function drUse(id){
   var kept=keepCurrentAsDraft();
   var prev=JSON.parse(JSON.stringify(S)),nn=S.noNum;
   if(isReg()){var rn=parseInt(String(S.noNum||"").replace(/\D/g,""),10);if(!isNaN(rn)&&rn<999)nn=String(rn+1);}
-  Object.assign(S,JSON.parse(JSON.stringify(c.d)),{date:todayISO(),noNum:nn});delete S.draftId;
+  Object.assign(S,JSON.parse(JSON.stringify(c.d)),{date:todayISO(),dateMan:false,noNum:nn});delete S.draftId;
   noRecalc();if(NOEXP)S.noNum=String(NOEXP.exp);
   save();fill();schedule();noUi();$("drmod").hidden=true;drCount();
   toast("เปิดฉบับร่าง “"+(c.name||"ไม่มีชื่อเรื่อง")+"” แล้ว"+(kept?" (เก็บฉบับเดิมไว้ในฉบับร่าง)":""),{label:"ย้อนกลับ",fn:function(){
@@ -5284,11 +5308,12 @@ window.addEventListener("offline",netUpd);
 netUpd();setTimeout(function(){if(navigator.onLine!==false&&regQGet().length)regFlush().then(netUpd);},2500);
 colRender();setTimeout(colSync,1500);
 fill();autoFill();render();
+(function(){var d0=todayISO();document.addEventListener("visibilitychange",function(){if(document.hidden)return;var t=todayISO();if(t===d0)return;d0=t;if(S.date&&!S.dateMan&&S.date<t&&!(S.regOK&&String(S.regOK).split("|")[1]===S.date)){S.date=t;save();fill();render();}});})();
 })();
 </script>
 
 <script>(function(){
-var APPV=268;
+var APPV=271;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
