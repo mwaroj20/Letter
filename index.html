@@ -640,6 +640,10 @@ html:not([data-doc="memo"]) #tpls button[data-m="1"]{display:none}
         <div style="margin-top:4px"><button type="button" id="toEdit" class="link">จัดการรายการผู้รับ (เพิ่ม/แก้ไข/ลบ)</button></div>
         <div style="margin-top:4px"><button type="button" id="toAll" class="link" hidden>ใส่ผู้รับหนังสือเวียนทั้งหมดลงในหนังสือ (ฉบับเดียว)</button></div>
         <div style="margin-top:4px"><button type="button" id="toSep" class="link" hidden>พิมพ์แยกฉบับ ผู้รับละ 1 ฉบับ (ไฟล์ PDF รวม)</button></div></div>
+      <div class="fld memoOnly" id="authFld"><label for="authSel">ผู้เขียน (ผู้ลงชื่อท้ายบันทึก)</label>
+        <select id="authSel"></select>
+        <p id="authHint" style="margin:6px 0 0;font-size:12.5px;color:var(--muted,#5b6477);line-height:1.5"></p>
+        <div style="margin-top:4px"><button type="button" id="authEdit" class="link">จัดการรายชื่อผู้เขียน (เพิ่ม/แก้ไข/ลบ)</button></div></div>
       <div class="fld" id="groupFld"><label for="toGroup">ส่งเข้ากลุ่มใน AMSS</label>
         <select id="toGroup" data-k="toGroup"><option value="">เลือก…</option><option>สารบรรณกลางสำนักงานเขตพื้นที่การศึกษาประถมศึกษาอุบลราชธานี เขต 3</option><option>กลุ่มอำนวยการ</option><option>กลุ่มบริหารการเงินและสินทรัพย์</option><option>กลุ่มนโยบายและแผน</option><option>กลุ่มส่งเสริมการจัดการศึกษา</option><option>กลุ่มบริหารงานบุคคล</option><option>กลุ่มนิเทศฯ</option><option>กลุ่มส่งเสริมสถานศึกษาเอกชน</option><option>หน่วยตรวจสอบภายใน</option><option>กลุ่มส่งเสริมการศึกษาทางไกลฯ</option><option>กลุ่มพัฒนาครูและบุคลากรทางการศึกษา</option><option>กลุ่มกฎหมายและคดี</option><option>สถานศึกษารัฐบาลทุกแห่ง</option><option>สถานศึกษาบางแห่ง</option></select>
         <small class="sub">ใช้เลือกช่อง “ถึง” ในเว็บ AMSS ให้อัตโนมัติ (ไม่แสดงในหนังสือ)</small></div>
@@ -758,6 +762,18 @@ html:not([data-doc="memo"]) #tpls button[data-m="1"]{display:none}
     <div class="send-row"><input id="toNew" type="text" autocomplete="off" placeholder="เช่น นายอำเภอพิบูลมังสาหาร"><button type="button" id="toAdd" style="min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #b9c1d6;background:#fff;color:#1b2233;font:inherit">เพิ่ม</button></div>
     <p style="margin:10px 0 14px;font-size:12.5px;color:#5b6477;line-height:1.5">รายการแรก (ผู้อำนวยการ สพป.อุบลราชธานี เขต 3) แก้หรือลบไม่ได้ เพราะใช้กำหนดปุ่ม “ส่ง” รายการเก็บเฉพาะในเครื่องนี้</p>
     <div class="dlg-act"><button type="button" id="toDone" class="sendbtn">เสร็จ</button></div>
+  </div>
+</div>
+<div class="dlgmod" id="authmod" hidden role="dialog" aria-modal="true" aria-label="จัดการรายชื่อผู้เขียน">
+  <div class="dlg">
+    <h3>รายชื่อผู้เขียนบันทึกข้อความ</h3>
+    <div id="authlist" style="display:flex;flex-direction:column;gap:10px;max-height:44vh;overflow:auto;margin-bottom:12px"></div>
+    <label for="auN">เพิ่มผู้เขียนใหม่ (ชื่อ-สกุล)</label>
+    <input id="auN" type="text" autocomplete="off" placeholder="เช่น นางสมศรี ใจดี">
+    <label for="auP" style="margin-top:8px;display:block">ตำแหน่ง</label>
+    <div class="send-row"><input id="auP" type="text" autocomplete="off" placeholder="เช่น ครู หรือ ครูชำนาญการ"><button type="button" id="auAdd" style="min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #b9c1d6;background:#fff;color:#1b2233;font:inherit">เพิ่ม</button></div>
+    <p style="margin:10px 0 14px;font-size:12.5px;color:#5b6477;line-height:1.5">เก็บเฉพาะในเครื่องนี้ เมื่อเลือกผู้เขียนอื่นที่ไม่ใช่ผู้ลงนามในตั้งค่า ระบบจะเว้นที่ว่างไว้ให้เซ็นด้วยปากกา ไม่ใช้ลายเซ็นภาพของผู้อำนวยการ</p>
+    <div class="dlg-act"><button type="button" id="auDone" class="sendbtn">เสร็จ</button></div>
   </div>
 </div>
 <div class="dlgmod" id="sendmod" hidden role="dialog" aria-modal="true" aria-label="ส่งหนังสือ">
@@ -2415,7 +2431,7 @@ function autoFill(){
   syncClosing();
   if(ch)save();
 }
-function curSig(){var m=S.sigMode||"default";if(m==="default")return (!DEFSIG.url&&customSig)?customSig:DEFSIG;return m==="custom"?customSig:null;}
+function curSig(){if(typeof authCur==="function"&&authCur())return null;var m=S.sigMode||"default";if(m==="default")return (!DEFSIG.url&&customSig)?customSig:DEFSIG;return m==="custom"?customSig:null;}
 var ALM={"\u206C":"c","\u206D":"r","\u206E":"j","\u206F":"h"},ALC={c:"\u206C",r:"\u206D",j:"\u206E",h:"\u206F"};
 function alSplit(t){var m=ALM[t.charAt(0)];return m?[m,t.slice(1)]:["",t];}
 var RTI=0;function rtIcon(){var m="rtm"+(++RTI);return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="'+m+'"><rect width="24" height="24" fill="#fff"/><path d="M8.7 12.6A3.5 3.5 0 1 1 10 16" fill="none" stroke="#000" stroke-width="1.7"/><path d="M5.6 12.3h5l-2.5 2.7z" fill="#000"/></mask><path mask="url(#'+m+')" fill="currentColor" d="M3 8.6a2 2 0 0 1 2-2h2.2L8.9 4.4h6.2l1.7 2.2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';}
@@ -2452,7 +2468,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 var escB=function(s){return esc(s);};
 function lines(s){return String(s||"").split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);}
 function dateText(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");if(!m)return "";return (+m[3])+" "+MONTHS[+m[2]-1]+" "+(+m[1]+543);}
-function name(){var n=String(S.signer||"").trim().replace(/^\(+|\)+$/g,"").trim();return n?"("+n+")":"";}
+function name(){var a=(typeof authCur==="function")?authCur():null;var n=String(a?a.n:(S.signer||"")).trim().replace(/^\(+|\)+$/g,"").trim();return n?"("+n+")":"";}
 function enclRows(){return S.encl.filter(function(e){return String(e.name||"").trim();}).map(function(e,i,a){
   var t=(a.length>1?(i+1)+". ":"")+e.name.trim();
   if(String(e.n||"").trim())t+="  จำนวน "+String(e.n).trim()+" "+(String(e.unit||"").trim()||"ฉบับ");return t;});}
@@ -2485,7 +2501,7 @@ function sheetHTML(edit){
   if(!memo)h+='<p class="sal sl" style="margin-top:16pt"><span class="m">'+esc(S.sal)+'</span></p>';
   var sg=curSig();if(sg)h+='<img class="sigimg ct" alt="" src="'+sg.url+'">';else h+='<p class="sal" style="height:44pt"></p>';
   if(name())h+='<p class="sal ct"><span class="m">'+esc(name())+'</span></p>';
-  lines(S.pos).forEach(function(t){h+='<p class="sal ct"><span class="m">'+esc(t)+'</span></p>';});
+  lines(posText()).forEach(function(t){h+='<p class="sal ct"><span class="m">'+esc(t)+'</span></p>';});
   if(S.slipOn&&String(S.slip||"").trim()){var sl=bodyLines(S.slip);
     h+='<div class="slipgap"></div><div class="slip"><span class="cut" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg> ตัดตามเส้นประ ส่งคืนโรงเรียน</span>'+sl.map(function(t,i){var sg=/^\s{8,}\S/.test(t);if(sg)t=t.replace(/^\s+/,"");return '<p'+(i===0?' class="h"':sg?' class="sg"':'')+'>'+(t===""?"<br>":esc(t))+'</p>';}).join("")+'</div>';}
   var f=[];
@@ -3247,7 +3263,7 @@ $("sigfile").addEventListener("change",function(){
 $("btn-sigrm").addEventListener("click",function(){customSig=null;if(S.sigMode==="custom")S.sigMode="default";save();try{localStorage.removeItem(SIGKEY);}catch(e){}showSig();schedule();});
 
 $("btn-reset").addEventListener("click",function(){
-  var keep={};["addr","org","tel","email","noPre","signer","pos","sal","sigMode","thaiNum","docType"].forEach(function(k){keep[k]=S[k];});
+  var keep={};["addr","org","tel","email","noPre","signer","pos","sal","sigMode","thaiNum","docType","memoAuth"].forEach(function(k){keep[k]=S[k];});
   var nextNo="";if(isReg()){var rn=parseInt(String(S.noNum||"").replace(/\D/g,""),10);if(!isNaN(rn)&&rn<999)nextNo=String(rn+1);}
   var kept=keepCurrentAsDraft();
   var prev=S;S=Object.assign(sample(),keep,{toGroup:"",noNum:nextNo,subject:"",to:"ผู้อำนวยการสำนักงานเขตพื้นที่การศึกษาประถมศึกษาอุบลราชธานี เขต 3",toSel:"ผู้อำนวยการสำนักงานเขตพื้นที่การศึกษาประถมศึกษาอุบลราชธานี เขต 3",ref:"",encl:[{name:"",n:"1",unit:"ฉบับ"}],body:"",closing:"",closingSel:"",autoBody:true,autoClosing:true});
@@ -3345,7 +3361,7 @@ function buildDocx(){
       if(al)po.alignment={c:D.AlignmentType.CENTER,h:D.AlignmentType.CENTER,r:D.AlignmentType.RIGHT,j:D.AlignmentType.JUSTIFIED}[al];
       out.push(P(FR(t,al==="h").concat(FEXTRA[i]||[]),po));});
   if(String(S.closing||"").trim())out.push(P([T(S.closing.trim())],{indent:{firstLine:1418},spacing:{before:200}}));
-  var sT=Math.round(estPt(S.sal||"")*20);if(memo){sT=Math.round(Math.max(estPt(name()),...lines(S.pos).map(estPt))*20);}var cc=R+sT/2;
+  var sT=Math.round(estPt(S.sal||"")*20);if(memo){sT=Math.round(Math.max(estPt(name()),...lines(posText()).map(estPt))*20);}var cc=R+sT/2;
   function LF(wTw){return Math.max(0,Math.round(cc-wTw/2));}
   if(!memo)out.push(P([T(S.sal||"")],{indent:{left:R},spacing:{before:320}}));else out.push(P([T("")],{spacing:{before:200}}));
   var hasName=!!name();
@@ -3353,7 +3369,7 @@ function buildDocx(){
   if(sg){var h=55,w=Math.round(sg.w*h/sg.h);if(w>190){w=190;h=Math.round(sg.h*w/sg.w);}
     out.push(P([new D.ImageRun({data:b64bytes(sg.url.split(",")[1]),transformation:{width:w,height:h},type:sg.type||"png"})],{indent:{left:LF(w*15)}}));}
   if(hasName)out.push(P([T(name())],{indent:{left:LF(estPt(name())*20)},spacing:{before:sg?0:1000}}));
-  lines(S.pos).forEach(function(t){out.push(P([T(t)],{indent:{left:LF(estPt(t)*20)}}));});
+  lines(posText()).forEach(function(t){out.push(P([T(t)],{indent:{left:LF(estPt(t)*20)}}));});
   if(S.slipOn&&String(S.slip||"").trim()){
     out.push(P([new D.TextRun({text:"✂︎ ตัดตามเส้นประ ส่งคืนโรงเรียน",font:F,size:22})],{border:{top:{style:D.BorderStyle.DASHED,size:8,color:"333333",space:6}},indent:{left:-Math.round(MG.l*56.693),right:-Math.round(MG.r*56.693),firstLine:Math.round(MG.l*56.693)},spacing:{before:480,after:80},keepNext:true}));
     bodyLines(S.slip).forEach(function(t,i){var sg=/^\s{8,}\S/.test(t);if(sg)t=t.replace(/^\s+/,"");out.push(P([new D.TextRun({text:tn(t),font:F,size:32,bold:i===0})],Object.assign({alignment:(i===0||sg)?D.AlignmentType.CENTER:D.AlignmentType.LEFT,keepNext:true,keepLines:true},sg?{indent:{left:R}}:{})));});}
@@ -4021,13 +4037,52 @@ function toListGet(){
 }
 function sdName(){var p=String(S.pos||"").replace(/\s*\n\s*/g," ").trim();if(/^ผู้อำนวยการ/.test(p))return p;return "ผู้อำนวยการ"+String(S.org||"โรงเรียน").trim();}
 function memoTo(v){S.to=v;S.toSel=v;buildToSel();try{if(typeof csSyncAll==="function")csSyncAll();}catch(_){}}
-var toKey="";
+var toKey;
 function toRefresh(){var k=(S.docType==="memo"?"m":"l")+"|"+sdName();if(k===toKey)return;toKey=k;buildToSel();try{if(typeof csSyncAll==="function")csSyncAll();}catch(_){}}
+/* ผู้เขียนบันทึกข้อความ (หลายคนใช้เครื่องเดียวกัน) */
+var AUKEY="ltr.authors.v1";
+function auGet(){try{var r=JSON.parse(localStorage.getItem(AUKEY)||"[]");return Array.isArray(r)?r.filter(function(x){return x&&x.n;}):[];}catch(_){return [];}}
+function auSave(l){try{localStorage.setItem(AUKEY,JSON.stringify(l));}catch(_){}}
+function authCur(){if(S.docType!=="memo"||!S.memoAuth)return null;var l=auGet();for(var i=0;i<l.length;i++)if(l[i].n===S.memoAuth)return l[i];return null;}
+function posText(){var a=authCur();return a?(a.p||""):S.pos;}
+var auKey="";
+function authBuild(){
+  var sel=$("authSel");if(!sel)return;var l=auGet(),k=JSON.stringify([l,S.signer||"",S.memoAuth||""]);if(k===auKey&&sel.options.length)return;auKey=k;sel.innerHTML="";
+  var o=document.createElement("option");o.value="";o.textContent="ผู้ลงนามในตั้งค่า"+(S.signer?" ("+String(S.signer).trim()+")":"");sel.appendChild(o);
+  l.forEach(function(x){var p=document.createElement("option");p.value=x.n;p.textContent=x.n+(x.p?" — "+x.p:"");sel.appendChild(p);});
+  if(S.memoAuth&&!l.some(function(x){return x.n===S.memoAuth;}))S.memoAuth="";
+  sel.value=S.memoAuth||"";
+  var a=authCur();$("authHint").textContent=a?"เว้นที่ว่างไว้ให้เซ็นด้วยปากกา (ไม่ใช้ลายเซ็นภาพของผู้อำนวยการ)":"";
+  try{csSyncAll();}catch(_){}
+}
+function authRenderList(){
+  var box=$("authlist"),l=auGet();box.innerHTML="";
+  if(!l.length){var e=document.createElement("p");e.textContent="ยังไม่มีรายชื่อ เพิ่มด้านล่างได้เลย";e.style.cssText="margin:0;font-size:14px;color:#5b6477";box.appendChild(e);}
+  l.forEach(function(x,i){
+    var row=document.createElement("div");row.style.cssText="display:flex;gap:6px;align-items:center";
+    var st="min-width:0;font-size:15px;padding:9px 10px;border:1px solid #b9c1d6;border-radius:10px;background:#fff;color:#1b2233";
+    var n=document.createElement("input");n.type="text";n.value=x.n;n.style.cssText="flex:3;"+st;n.setAttribute("aria-label","ชื่อ");
+    var p=document.createElement("input");p.type="text";p.value=x.p||"";p.placeholder="ตำแหน่ง";p.style.cssText="flex:2;"+st;p.setAttribute("aria-label","ตำแหน่ง");
+    function upd(){var cur=auGet(),nv=n.value.trim(),old=cur[i]&&cur[i].n;if(!nv||cur.some(function(y,j){return j!==i&&y.n===nv;})){n.value=old;return;}cur[i]={n:nv,p:p.value.trim()};auSave(cur);if(S.memoAuth===old)S.memoAuth=nv;save();authBuild();schedule();}
+    n.addEventListener("change",upd);p.addEventListener("change",upd);
+    var del=document.createElement("button");del.type="button";del.textContent="ลบ";del.setAttribute("aria-label","ลบ "+x.n);del.style.cssText="min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid #d9a0a0;background:#fff;color:#a02020;font:inherit;font-size:14px";
+    del.addEventListener("click",function(){var cur=auGet(),old=cur[i]&&cur[i].n;cur.splice(i,1);auSave(cur);if(S.memoAuth===old){S.memoAuth="";save();}authRenderList();authBuild();schedule();});
+    row.appendChild(n);row.appendChild(p);row.appendChild(del);box.appendChild(row);
+  });
+}
+function authAdd(){var n=$("auN").value.trim(),p=$("auP").value.trim();if(!n)return;var cur=auGet();if(!cur.some(function(x){return x.n===n;}))cur.push({n:n,p:p});else cur=cur.map(function(x){return x.n===n?{n:n,p:p||x.p}:x;});auSave(cur);$("auN").value="";$("auP").value="";authRenderList();authBuild();}
+$("authSel").addEventListener("change",function(){S.memoAuth=this.value;save();authBuild();schedule();});
+$("authEdit").addEventListener("click",function(){authRenderList();$("authmod").hidden=false;});
+$("auDone").addEventListener("click",function(){$("authmod").hidden=true;});
+$("authmod").addEventListener("click",function(e){if(e.target===this)this.hidden=true;});
+$("auAdd").addEventListener("click",authAdd);
+$("auP").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();authAdd();}});
+authBuild();
 function toListSave(l){try{localStorage.setItem(TOKEY,JSON.stringify(l));}catch(_){}}
 function buildToSel(){
   var sel=$("toSel"),l=toListGet();sel.innerHTML="";
   var o0=document.createElement("option");o0.value="";o0.textContent="เลือกผู้รับ…";sel.appendChild(o0);
-  if(S.docType==="memo"){var sd=sdName(),TEA="คณะครูและบุคลากร";l=[sd,DEFTO,TEA].concat(l.filter(function(x){return x!==sd&&x!==DEFTO&&x!==TEA;}));}
+  if(S.docType==="memo"){var sd=sdName(),TEA="คณะครูและบุคลากร",D0="ผู้อำนวยการสำนักงานเขตพื้นที่การศึกษาประถมศึกษาอุบลราชธานี เขต 3";l=[sd,D0,TEA].concat(l.filter(function(x){return x&&x!==sd&&x!==D0&&x!==TEA;}));}
   l.forEach(function(x){var o=document.createElement("option");o.textContent=x;if(x.indexOf("สำนักงานเขตพื้นที่การศึกษาประถมศึกษา")>=0)o.label=x.replace("ผู้อำนวยการสำนักงานเขตพื้นที่การศึกษาประถมศึกษา","ผู้อำนวยการ สพป.").replace("สำนักงานเขตพื้นที่การศึกษาประถมศึกษา","สพป.");sel.appendChild(o);});
   var ot=document.createElement("option");ot.value="__other";ot.textContent="อื่น ๆ (พิมพ์เอง)";sel.appendChild(ot);
   syncTo();
@@ -4140,7 +4195,7 @@ var bcopy=$("btn-copy");if(bcopy)bcopy.addEventListener("click",async function()
   t.push("");lines(bodyPlain(S.body)).forEach(function(x){t.push("        "+x);});
   if(String(S.closing||"").trim())t.push("","        "+S.closing.trim());
   t.push("",memo?"":"                    "+(S.sal||""),"","","                    "+name());
-  lines(S.pos).forEach(function(x){t.push("                    "+x);});
+  lines(posText()).forEach(function(x){t.push("                    "+x);});
   t.push("");[S.org,S.tel?"โทร. "+S.tel:"",S.email?"อีเมล "+S.email:""].forEach(function(x){if(String(x||"").trim())t.push(String(x).trim());});
   var txt=t.join("\n");
   try{await navigator.clipboard.writeText(txt);toast("คัดลอกข้อความแล้ว");}
@@ -4514,7 +4569,7 @@ function goSend2b(sb,mode){
   document.addEventListener("click",closeAll);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll();});})();
 /* ชนิดเอกสาร: หนังสือภายนอก / บันทึกข้อความ */
-function docApply(){try{if(typeof tplMark==="function")tplMark();}catch(_){}try{toRefresh();}catch(_){}var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
+function docApply(){try{if(typeof tplMark==="function")tplMark();}catch(_){}try{toRefresh();}catch(_){}try{authBuild();}catch(_){}var m=S.docType==="memo";document.documentElement.setAttribute("data-doc",m?"memo":"letter");
   var a=$("dt-letter"),b=$("dt-memo");if(a)a.setAttribute("aria-pressed",m?"false":"true");if(b)b.setAttribute("aria-pressed",m?"true":"false");
   pendUpd();}
 function pendUpd(){try{var rb=$("btn-reg");if(rb){var pd=S.docType!=="memo"&&regCfg().url&&String(S.subject||"").trim()&&!isReg();rb.classList.toggle("pend",!!pd);rb.title=pd?"ยังไม่ได้ลงทะเบียน":"";}}catch(_){}}
@@ -5163,7 +5218,7 @@ function csOpen(c){
   else{pop.style.maxHeight=Math.min(maxH,Math.max(120,below))+"px";pop.style.top=(r.bottom+sy+4)+"px";}
   var cur=pop.querySelector('[aria-selected="true"]');if(cur){pop.scrollTop=Math.max(0,cur.offsetTop-pop.clientHeight/2+cur.offsetHeight/2);setTimeout(function(){cur.focus({preventScroll:true});},0);}
 }
-["toSel","toGroup","sal","closingSel"].forEach(function(id){
+["toSel","toGroup","sal","closingSel","authSel"].forEach(function(id){
   var sel=$(id);if(!sel)return;
   var btn=document.createElement("button");btn.type="button";btn.className="csel";btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");
   var lab=document.querySelector('label[for="'+id+'"]');if(lab){btn.setAttribute("aria-label",lab.textContent.trim());}
@@ -5346,8 +5401,8 @@ function preCheck(kind){
   if(!String(S.to||"").trim())a.push("ยังไม่ได้เลือกผู้รับ (เรียน)");
   if(!String(S.body||"").trim())a.push("ยังไม่มีเนื้อความ");
   if(n)a.push("ยังมีช่อง “……” ที่ต้องเติมในหนังสือ "+n+" แห่ง");
-  if(!String(S.signer||"").trim())a.push("ยังไม่ได้ใส่ชื่อผู้ลงนาม (ตั้งครั้งเดียว ระบบจำให้)");
-  var sg=curSig();if((S.sigMode||"default")!=="blank"&&!(sg&&sg.url))a.push("ยังไม่มีรูปลายเซ็น (ถ้าจะเซ็นด้วยปากกา เลือก “เว้นที่ว่าง” ในตั้งค่า)");
+  if(!authCur()&&!String(S.signer||"").trim())a.push("ยังไม่ได้ใส่ชื่อผู้ลงนาม (ตั้งครั้งเดียว ระบบจำให้)");
+  var sg=curSig();if(!authCur()&&(S.sigMode||"default")!=="blank"&&!(sg&&sg.url))a.push("ยังไม่มีรูปลายเซ็น (ถ้าจะเซ็นด้วยปากกา เลือก “เว้นที่ว่าง” ในตั้งค่า)");
   if(S.date&&S.date<t)a.push("วันที่ของหนังสือเป็นวันย้อนหลัง ("+dateText(S.date)+")");
   else if(S.date&&S.date>t)a.push("วันที่ของหนังสือเป็นวันในอนาคต ("+dateText(S.date)+")");
   if(kind==="amss"){
@@ -5386,7 +5441,7 @@ fill();autoFill();render();
 </script>
 
 <script>(function(){
-var APPV=275;
+var APPV=277;
 function say(t,btn,fn,keep){
   var o=document.getElementById("updbar");if(o)o.remove();
   var d=document.createElement("div");d.id="updbar";d.setAttribute("role","status");
